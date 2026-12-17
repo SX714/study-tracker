@@ -135,7 +135,6 @@
   /* ===========================
      狀態
      =========================== */
-  let viewMode      = 'chat';     // 'chat' | 'history'
   let activeTopicId = null;       // 目前使用的話題 ID
   let isNewTopic    = true;       // 本次是否為全新話題
 
@@ -184,12 +183,6 @@
               <div class="ai-topic-choice-sub" id="ai-last-topic-sub">載入中…</div>
             </div>
           </button>
-        </div>
-
-        <!-- Tab -->
-        <div id="ai-view-tabs" style="display:none;">
-          <button class="ai-tab active" data-view="chat">目前對話</button>
-          <button class="ai-tab" data-view="history">全部歷史</button>
         </div>
 
         <!-- 訊息區 -->
@@ -305,18 +298,6 @@
       .ai-topic-choice-icon  { font-size:1.4rem; flex-shrink:0; }
       .ai-topic-choice-label { font-size:0.88rem; font-weight:600; color:#1a2332; }
       .ai-topic-choice-sub   { font-size:0.75rem; color:#94a3b8; margin-top:2px; }
-
-      /* ── Tab ── */
-      #ai-view-tabs {
-        display:flex; border-bottom:1px solid #e2e8f0;
-        background:#f8fafc; flex-shrink:0;
-      }
-      .ai-tab {
-        flex:1; padding:8px 0; font-size:0.82rem; font-weight:600;
-        border:none; background:none; cursor:pointer; color:#94a3b8;
-        border-bottom:2px solid transparent; transition:color .15s, border-color .15s;
-      }
-      .ai-tab.active { color:#4a9eff; border-bottom-color:#4a9eff; background:#fff; }
 
       /* ── 訊息區 ── */
       #ai-chat-messages {
@@ -506,9 +487,6 @@
       }
       body.dark .ai-topic-choice:hover { border-color:#4a9eff; background:#1e3a5f; }
       body.dark .ai-topic-choice-label { color:#e2e8f0; }
-      body.dark #ai-view-tabs { background:#243044; border-bottom-color:#2d3f55; }
-      body.dark .ai-tab { color:#64748b; }
-      body.dark .ai-tab.active { color:#4a9eff; background:#1a2535; }
       body.dark .ai-msg.model { background:#243044; color:#e2e8f0; }
       body.dark .ai-msg.loading { background:#243044; color:#94a3b8; }
       body.dark .ai-msg.error { background:#450a0a; color:#fca5a5; }
@@ -564,13 +542,6 @@
     // 話題選擇
     document.getElementById('ai-pick-new').addEventListener('click', () => startNewTopic());
     document.getElementById('ai-pick-continue').addEventListener('click', () => continueLastTopic());
-
-    // Tab 切換
-    document.getElementById('ai-view-tabs').addEventListener('click', e => {
-      const tab = e.target.closest('.ai-tab');
-      if (!tab) return;
-      switchView(tab.dataset.view);
-    });
 
     // 新話題按鈕（聊天中途開新話題）
     document.getElementById('ai-new-topic-btn').addEventListener('click', () => showTopicPicker());
@@ -658,14 +629,12 @@
       document.getElementById('ai-pick-continue').disabled = true;
     }
     document.getElementById('ai-topic-picker').style.display = 'block';
-    document.getElementById('ai-view-tabs').style.display = 'none';
     document.getElementById('ai-chat-messages').style.display = 'none';
     document.getElementById('ai-chat-input-area').style.display = 'none';
   }
 
   function hideTopicPicker() {
     document.getElementById('ai-topic-picker').style.display = 'none';
-    document.getElementById('ai-view-tabs').style.display = 'flex';
     document.getElementById('ai-chat-messages').style.display = 'flex';
     document.getElementById('ai-chat-input-area').style.display = 'flex';
   }
@@ -683,7 +652,6 @@
     activeTopicId = id;
     isNewTopic    = true;
     hideTopicPicker();
-    switchView('chat');
     updateTopicLabel('新對話');
     document.getElementById('ai-chat-messages').innerHTML = `
       <div id="ai-chat-welcome">
@@ -701,23 +669,10 @@
     activeTopicId = last.id;
     isNewTopic    = false;
     hideTopicPicker();
-    switchView('chat');
     updateTopicLabel(last.title || '延續上次話題');
     renderMessages();
     scrollToBottom();
     document.getElementById('ai-chat-input').focus();
-  }
-
-  /* ===========================
-     Tab 切換
-     =========================== */
-  function switchView(mode) {
-    viewMode = mode;
-    document.querySelectorAll('.ai-tab').forEach(t =>
-      t.classList.toggle('active', t.dataset.view === mode));
-    const inputArea = document.getElementById('ai-chat-input-area');
-    if (inputArea) inputArea.style.display = mode === 'history' ? 'none' : 'flex';
-    renderMessages();
   }
 
   /* ===========================
@@ -794,7 +749,6 @@
     document.getElementById('ai-no-key').style.display  = hasKey ? 'none' : 'flex';
     if (!hasKey) {
       document.getElementById('ai-topic-picker').style.display    = 'none';
-      document.getElementById('ai-view-tabs').style.display       = 'none';
       document.getElementById('ai-chat-messages').style.display   = 'none';
       document.getElementById('ai-chat-input-area').style.display = 'none';
     }
@@ -804,12 +758,7 @@
      訊息渲染
      =========================== */
   function renderMessages() {
-    const container = document.getElementById('ai-chat-messages');
-    if (viewMode === 'history') {
-      renderHistoryInChat(container);
-    } else {
-      renderTopicMessages(container);
-    }
+    renderTopicMessages(document.getElementById('ai-chat-messages'));
   }
 
   function renderTopicMessages(container) {
@@ -828,30 +777,6 @@
       <div class="ai-msg ${m.role === 'user' ? 'user' : 'model'}">
         ${escapeHtml(m.text)}
       </div>`).join('');
-    scrollToBottom();
-  }
-
-  function renderHistoryInChat(container) {
-    const history = loadHistory();
-    if (history.length === 0) {
-      container.innerHTML = `
-        <div id="ai-chat-welcome">
-          <div class="welcome-icon">🕘</div>
-          <p>尚無對話歷史記錄</p>
-          <p style="font-size:0.8rem;">每次對話都會自動儲存。</p>
-        </div>`;
-      return;
-    }
-    let lastDate = '';
-    container.innerHTML = history.map(m => {
-      const d = m.timestamp
-        ? new Date(m.timestamp).toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric' })
-        : '未知日期';
-      let html = '';
-      if (d !== lastDate) { html += `<div class="ai-date-divider">${d}</div>`; lastDate = d; }
-      html += `<div class="ai-msg ${m.role === 'user' ? 'user' : 'model'}">${escapeHtml(m.text)}</div>`;
-      return html;
-    }).join('');
     scrollToBottom();
   }
 
@@ -1013,7 +938,6 @@
     updateTopicLabel(topic.title || '歷史話題');
     closeHistoryPanel();
     hideTopicPicker();
-    switchView('chat');
     renderMessages();
     scrollToBottom();
     document.getElementById('ai-chat-input').focus();
