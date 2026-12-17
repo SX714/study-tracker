@@ -120,22 +120,6 @@
     <!-- 未完成目標提醒 -->
     <div id="goal-reminders"></div>
 
-    <!-- 快速啟動計時器 -->
-    <div class="card mb-24">
-      <div class="card-title">⚡ 快速啟動</div>
-      <div class="flex gap-12 mt-8" style="flex-wrap:wrap; align-items:center;">
-        <select class="form-select" id="quick-subject" style="max-width:200px;">
-          <option value="">選擇學習項目…</option>
-        </select>
-        <a href="timer.html" class="btn btn-primary" id="quick-start-btn">
-          ▶ 開始番茄鐘
-        </a>
-        <a href="timer.html" class="btn btn-ghost" id="quick-free-btn">
-          ⏱ 自由計時
-        </a>
-      </div>
-    </div>
-
     <div class="dashboard-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
       <!-- 近期記錄 -->
       <div class="card">
@@ -207,26 +191,8 @@
       document.getElementById('pomodoro-count').textContent =
         todaySessions.filter(s => s.mode === 'pomodoro' && s.completed).length;
 
-      // 快速啟動下拉選單
-      const subjects = loadData('st_subjects', []);
-      const sel = document.getElementById('quick-subject');
-      subjects.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.id;
-        opt.textContent = `${s.emoji || ''} ${s.name}`;
-        sel.appendChild(opt);
-      });
-
-      // 快速啟動連結帶學習項目參數
-      sel.addEventListener('change', () => {
-        const id = sel.value;
-        document.getElementById('quick-start-btn').href =
-          id ? `timer.html?subject=${id}&mode=pomodoro` : 'timer.html';
-        document.getElementById('quick-free-btn').href =
-          id ? `timer.html?subject=${id}&mode=free` : 'timer.html';
-      });
-
       // 近期記錄（最近 5 筆）
+      const subjects = loadData('st_subjects', []);
       const recentEl = document.getElementById('recent-sessions');
       if (sessions.length > 0) {
         const recent = [...sessions].reverse().slice(0, 5);
