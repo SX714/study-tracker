@@ -162,8 +162,23 @@
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
           Key 僅儲存於你的瀏覽器 localStorage，不會傳送至任何伺服器。
-          前往 <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a> 取得免費 Key。
         </p>
+        <details style="margin-top:10px;">
+          <summary style="font-size:0.82rem; font-weight:600; color:var(--accent); cursor:pointer; user-select:none;">
+            📋 如何取得 Gemini API Key？
+          </summary>
+          <ol style="font-size:0.82rem; color:var(--text-muted); margin:10px 0 4px 0; padding-left:20px; line-height:1.9;">
+            <li>前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent);">Google AI Studio</a>（需登入 Google 帳號）</li>
+            <li>點擊左側選單或頁面上的 <strong style="color:var(--text);">「Create API key」</strong> 按鈕</li>
+            <li>選擇 <strong style="color:var(--text);">「Create API key in new project」</strong>（建立新專案）或選擇現有的 Google Cloud 專案</li>
+            <li>系統會自動產生一組 API Key，點擊 <strong style="color:var(--text);">「Copy」</strong> 複製</li>
+            <li>將複製的 Key（格式為 <code style="background:var(--bg); padding:1px 5px; border-radius:3px; font-size:0.8rem;">AIza…</code>）貼入上方欄位</li>
+            <li>點擊 <strong style="color:var(--text);">「💾 儲存 Key」</strong>，再點 <strong style="color:var(--text);">「🔌 測試連線」</strong> 確認可正常使用</li>
+          </ol>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 4px 0;">
+            ⚠️ 請勿將 API Key 分享給他人或提交至公開程式碼倉庫。Gemini API 提供免費配額，一般個人使用不需付費。
+          </p>
+        </details>
       </div>
 
       <div style="display:flex; gap:8px; align-items:center;">
