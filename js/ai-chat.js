@@ -155,6 +155,7 @@
           <div id="ai-chat-header-right">
             <button id="ai-new-topic-btn" title="開啟新話題">✏️</button>
             <button id="ai-chat-history-btn" title="查看歷史">🕘</button>
+            <button id="ai-chat-fullscreen-btn" title="全螢幕">⛶</button>
             <button id="ai-chat-close" title="關閉">✕</button>
           </div>
         </div>
@@ -248,8 +249,14 @@
         position:fixed; bottom:96px; right:28px; width:360px; max-height:580px;
         background:#fff; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.15);
         border:1px solid #e2e8f0; display:none; flex-direction:column; z-index:499; overflow:hidden;
+        transition:all .25s cubic-bezier(.4,0,.2,1);
       }
       #ai-chat-window.open { display:flex; }
+      #ai-chat-window.fullscreen {
+        top:0; left:0; bottom:0; right:0;
+        width:100% !important; max-height:100% !important;
+        border-radius:0; border:none;
+      }
 
       /* ── Header ── */
       #ai-chat-header {
@@ -471,7 +478,7 @@
 
       /* 手機版 */
       @media (max-width:480px) {
-        #ai-chat-window, #ai-history-panel {
+        #ai-chat-window:not(.fullscreen), #ai-history-panel {
           bottom:0; right:0; width:100%; max-height:80vh; border-radius:16px 16px 0 0;
         }
         #ai-fab { bottom:20px; right:20px; }
@@ -536,6 +543,7 @@
      =========================== */
   function bindEvents() {
     document.getElementById('ai-fab').addEventListener('click', toggleWindow);
+    document.getElementById('ai-chat-fullscreen-btn').addEventListener('click', toggleFullscreen);
     document.getElementById('ai-chat-close').addEventListener('click', closeWindow);
 
     // ESC 關閉
@@ -607,11 +615,22 @@
   }
 
   function closeWindow() {
-    document.getElementById('ai-chat-window').classList.remove('open');
-    document.getElementById('ai-chat-window').setAttribute('aria-hidden', 'true');
+    const win = document.getElementById('ai-chat-window');
+    win.classList.remove('open', 'fullscreen');
+    win.setAttribute('aria-hidden', 'true');
     const fab = document.getElementById('ai-fab');
     fab.classList.remove('open');
     fab.textContent = '💬';
+    document.getElementById('ai-chat-fullscreen-btn').title = '全螢幕';
+    document.getElementById('ai-chat-fullscreen-btn').textContent = '⛶';
+  }
+
+  function toggleFullscreen() {
+    const win = document.getElementById('ai-chat-window');
+    const btn = document.getElementById('ai-chat-fullscreen-btn');
+    const isFs = win.classList.toggle('fullscreen');
+    btn.title = isFs ? '還原視窗' : '全螢幕';
+    btn.textContent = isFs ? '❐' : '⛶';
   }
 
   /* ===========================
