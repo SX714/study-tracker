@@ -232,7 +232,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; font-size:0.82rem;
                         color:var(--text-muted); margin-bottom:6px;">
-              <span>${formatMinutes(done)}${hasTarget ? ' / ' + formatMinutes(g.targetMinutes) : ''}</span>
+              <span>${formatDuration(done*60)}${hasTarget ? ' / ' + formatMinutes(g.targetMinutes) : ''}</span>
               ${hasTarget ? `<span><strong style="color:${pct>=100?'var(--success)':pct>=60?'var(--accent)':'var(--warning)'}">
                 ${pct}%</strong></span>` : ''}
             </div>

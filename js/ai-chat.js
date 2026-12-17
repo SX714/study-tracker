@@ -93,19 +93,13 @@
         return `• ${g.title}：${pctStr}`;
       });
 
-      const fmtMin = m => {
-        const h = Math.floor(m / 60);
-        const min = (m % 60).toFixed(1).replace(/\.0$/, '');
-        return h > 0 ? `${h}h ${min}m` : `${min}m`;
-      };
-
       return [
         `【${sub.emoji || ''} ${sub.name} 學習統計】`,
-        `• 累計總時數：${fmtMin(totalMin)}（共 ${count} 次）`,
-        `• 今日學習：${fmtMin(todayMin)}`,
-        `• 本週學習：${fmtMin(weekMin)}`,
+        `• 累計總時數：${formatDuration(totalMin*60)}（共 ${count} 次）`,
+        `• 今日學習：${formatDuration(todayMin*60)}`,
+        `• 本週學習：${formatDuration(weekMin*60)}`,
         `• 完成番茄數：${pomodoros} 🍅`,
-        `• 每日目標：${sub.dailyTargetMinutes ? fmtMin(sub.dailyTargetMinutes) : '未設定'}`,
+        `• 每日目標：${sub.dailyTargetMinutes ? formatMinutes(sub.dailyTargetMinutes) : '未設定'}`,
         goalLines.length ? `\n【目標進度】\n${goalLines.join('\n')}` : ''
       ].filter(Boolean).join('\n');
     } catch { return null; }
