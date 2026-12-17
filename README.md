@@ -32,7 +32,7 @@
 
 - HTML5 + CSS3 + Vanilla JavaScript
 - [Chart.js](https://www.chartjs.org/)（CDN）
-- [Gemini REST API](https://ai.google.dev/)（gemini-2.5-flash）
+- [Gemini REST API](https://ai.google.dev/)（gemini-3.5-flash-lite）
 - localStorage（無需資料庫）
 
 ## 文件
