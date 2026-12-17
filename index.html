@@ -5,6 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>主頁 — Study Tracker</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .goal-remind-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .goal-remind-box .remind-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .goal-remind-box .remind-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #fed7aa;
+    }
+    .goal-remind-box .remind-link {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #92400e;
+      font-weight: 600;
+    }
+    body.dark .goal-remind-box {
+      background: #2a1a08;
+      border-color: #92400e;
+      border-left-color: var(--warning);
+    }
+    body.dark .goal-remind-box .remind-title,
+    body.dark .goal-remind-box .remind-link { color: #fbbf24; }
+    body.dark .goal-remind-box .remind-row  { border-bottom-color: #78350f; }
+  </style>
 </head>
 <body>
   <script>
@@ -78,6 +116,9 @@
         <div class="card-sub">進行中目標</div>
       </div>
     </div>
+
+    <!-- 未完成目標提醒 -->
+    <div id="goal-reminders"></div>
 
     <!-- 快速啟動計時器 -->
     <div class="card mb-24">
@@ -210,52 +251,100 @@
         }).join('');
       }
 
+      // 輔助：計算目標已完成秒數
+      function calcGoalDoneSecs(g) {
+        return sessions
+          .filter(s => isInRange(s.startAt.slice(0,10), g.startDate, g.endDate || '9999-12-31')
+            && (!g.subjectId || s.subjectId === g.subjectId))
+          .reduce((sum, s) => sum + (s.durationSeconds != null ? s.durationSeconds : (s.durationMinutes || 0) * 60), 0);
+      }
+
       // 進行中目標
       const goals = loadData('st_goals', []);
-      const today2 = toDateStr();
-      const activeGoals = goals.filter(g => g.endDate >= today2);
+      const activeGoals = goals.filter(g => !g.endDate || g.endDate >= today);
       const goalsEl = document.getElementById('active-goals');
       if (activeGoals.length > 0) {
         goalsEl.innerHTML = activeGoals.slice(0, 3).map(g => {
           const subName = g.subjectId
             ? (subjects.find(s => s.id === g.subjectId)?.name || '未知')
             : '所有項目';
-          const doneSecs = sessions
-            .filter(s => isInRange(s.startAt.slice(0,10), g.startDate, g.endDate)
-              && (!g.subjectId || s.subjectId === g.subjectId))
-            .reduce((sum, s) => sum + (s.durationSeconds != null ? s.durationSeconds : (s.durationMinutes || 0) * 60), 0);
-          const doneMin = doneSecs / 60;
-          const pct = Math.min(100, Math.round((doneMin / g.targetMinutes) * 100));
+          const doneSecs  = calcGoalDoneSecs(g);
+          const doneMin   = doneSecs / 60;
+          const hasTarget = g.targetMinutes != null && g.targetMinutes > 0;
+          const pct       = hasTarget ? Math.min(100, Math.round(doneMin / g.targetMinutes * 100)) : null;
+          const remain    = g.endDate ? Math.ceil((new Date(g.endDate) - new Date()) / 86400000) : null;
+          const remainStr = remain !== null
+            ? `<span style="color:${remain <= 3 ? 'var(--danger)' : 'var(--text-muted)'}">剩 ${Math.max(0, remain)} 天</span>`
+            : `<span style="color:var(--text-muted)">無期限</span>`;
           return `
             <div style="margin-bottom:14px;">
               <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:4px;">
                 <span><strong>${g.title}</strong>
                   <span class="badge badge-gray" style="margin-left:4px;">${subName}</span></span>
-                <span style="color:var(--text-muted);">${pct}%</span>
+                <span>${hasTarget ? `<span style="color:var(--text-muted);">${pct}%</span>` : remainStr}</span>
               </div>
+              ${hasTarget ? `
               <div class="progress-wrap">
                 <div class="progress-fill ${pct >= 100 ? 'success' : pct >= 60 ? '' : 'warning'}"
                      style="width:${pct}%"></div>
               </div>
               <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
-                ${formatDuration(doneSecs)} / ${formatMinutes(g.targetMinutes)}
-              </div>
+                ${formatDuration(doneSecs)} / ${formatMinutes(g.targetMinutes)} · ${remainStr}
+              </div>` : `
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
+                累計 ${formatDuration(doneSecs)} · ${remainStr}
+              </div>`}
             </div>`;
         }).join('');
       }
 
-      // 目標達成率
-      if (activeGoals.length > 0) {
-        const rates = activeGoals.map(g => {
-          const doneSecs = sessions
-            .filter(s => isInRange(s.startAt.slice(0,10), g.startDate, g.endDate)
-              && (!g.subjectId || s.subjectId === g.subjectId))
-            .reduce((sum, s) => sum + (s.durationSeconds != null ? s.durationSeconds : (s.durationMinutes || 0) * 60), 0);
-          const doneMin = doneSecs / 60;
-          return Math.min(100, Math.round((doneMin / g.targetMinutes) * 100));
+      // 目標達成率（僅計算有設定目標時數的）
+      const goalsWithTarget = activeGoals.filter(g => g.targetMinutes > 0);
+      if (goalsWithTarget.length > 0) {
+        const rates = goalsWithTarget.map(g => {
+          const doneMin = calcGoalDoneSecs(g) / 60;
+          return Math.min(100, Math.round(doneMin / g.targetMinutes * 100));
         });
         const avg = Math.round(rates.reduce((a, b) => a + b, 0) / rates.length);
         document.getElementById('goal-rate').textContent = `${avg}%`;
+      }
+
+      // 未完成目標提醒
+      const remindEl = document.getElementById('goal-reminders');
+      const urgentGoals = activeGoals.filter(g => {
+        const remain = g.endDate ? Math.ceil((new Date(g.endDate) - new Date()) / 86400000) : null;
+        if (remain === null) return false; // 無期限不提醒
+        const hasTarget = g.targetMinutes > 0;
+        const pct = hasTarget
+          ? Math.min(100, Math.round(calcGoalDoneSecs(g) / 60 / g.targetMinutes * 100))
+          : 100; // 無目標時數視為達成，不提醒
+        return remain <= 7 && pct < 100;
+      });
+      if (urgentGoals.length > 0) {
+        remindEl.innerHTML = `
+          <div class="goal-remind-box">
+            <div class="remind-title">⚠️ 即將到期的未完成目標（${urgentGoals.length} 項）</div>
+            ${urgentGoals.map(g => {
+              const doneSecs  = calcGoalDoneSecs(g);
+              const doneMin   = doneSecs / 60;
+              const hasTarget = g.targetMinutes > 0;
+              const pct       = hasTarget ? Math.min(100, Math.round(doneMin / g.targetMinutes * 100)) : null;
+              const remain    = Math.ceil((new Date(g.endDate) - new Date()) / 86400000);
+              const isToday   = remain <= 0;
+              const urgColor  = remain <= 1 ? 'var(--danger)' : 'var(--warning)';
+              return `
+                <div class="remind-row">
+                  <div>
+                    <span style="font-size:0.88rem; font-weight:600; color:var(--text);">${g.title}</span>
+                    ${hasTarget ? `<span style="font-size:0.78rem; color:var(--text-muted); margin-left:6px;">${pct}% 完成</span>` : ''}
+                  </div>
+                  <span style="font-size:0.82rem; font-weight:700; color:${urgColor};">
+                    ${isToday ? '今日到期' : `剩 ${remain} 天`}
+                  </span>
+                </div>`;
+            }).join('')}
+            <a href="goals.html" class="remind-link">前往目標計畫 →</a>
+          </div>`;
       }
     });
   </script>
