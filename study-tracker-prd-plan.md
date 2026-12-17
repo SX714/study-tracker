@@ -16,7 +16,7 @@
 ### 技術選型
 - **純 HTML + CSS + Vanilla JavaScript**（無框架）
 - **Chart.js**（CDN 引入）負責統計圖表
-- **Gemini REST API**（`gemini-2.0-flash`）負責 AI 問答
+- **Gemini REST API**（`gemini-2.5-flash`）負責 AI 問答
 - **localStorage** 負責所有資料持久化（含 AI API Key 設定）
 - 色系與元件風格參照上層專案 `css/style.css`（深藍 `#1e3a5f` / 淺藍 `#4a9eff`）
 
@@ -291,7 +291,7 @@
 - [x] `js/ai-chat.js`：動態注入浮鈕 + 聊天視窗 DOM 到所有頁面
 - [x] 未設定 API Key 時顯示提示，引導前往設定頁
 - [x] 讀取當前頁面與科目作為情境，組成 System Prompt（「你是學習助理，使用者目前在 {page}，正在學習 {subject}」）
-- [x] 呼叫 `gemini-2.0-flash` REST API（`POST /v1beta/models/gemini-2.0-flash:generateContent`）
+- [x] 呼叫 `gemini-2.5-flash` REST API（`POST /v1beta/models/gemini-2.5-flash:generateContent`）
 - [x] 傳入對話歷史實現連續追問（無上限，依 topicId 分組）
 - [x] 對話歷史儲存至 `st_ai_history` + `st_ai_topics`（全量保留，依日期分組查看）
 - [x] 話題系統（新話題 / 延續上次 / 歷史面板查看、載入、刪除）

@@ -9,7 +9,7 @@
      常數
      =========================== */
   const GEMINI_API_URL =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
   const CTX_HISTORY   = 10;              // Gemini 每次帶入最近 10 則
   const HISTORY_KEY   = 'st_ai_history'; // [{ id, topicId, role, text, timestamp }]
   const TOPICS_KEY    = 'st_ai_topics';  // [{ id, title, createdAt, page }]
