@@ -86,11 +86,18 @@
           .filter(s => s.startAt.slice(0,10) >= g.startDate && s.startAt.slice(0,10) <= g.endDate
             && (!g.subjectId || s.subjectId === subjectId))
           .reduce((a, s) => a + (s.durationMinutes || 0), 0);
-        const pct = Math.min(100, Math.round(done / g.targetMinutes * 100));
-        return `• ${g.title}：${pct}%（${Math.round(done/60*10)/10}h / ${Math.round(g.targetMinutes/60*10)/10}h）`;
+        const pct = g.targetMinutes ? Math.min(100, Math.round(done / g.targetMinutes * 100)) : null;
+        const doneH = (done / 60).toFixed(1);
+        const targetH = g.targetMinutes ? (g.targetMinutes / 60).toFixed(1) + 'h' : '無上限';
+        const pctStr = pct !== null ? `${pct}%（${doneH}h / ${targetH}）` : `${doneH}h`;
+        return `• ${g.title}：${pctStr}`;
       });
 
-      const fmtMin = m => m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`;
+      const fmtMin = m => {
+        const h = Math.floor(m / 60);
+        const min = (m % 60).toFixed(1).replace(/\.0$/, '');
+        return h > 0 ? `${h}h ${min}m` : `${min}m`;
+      };
 
       return [
         `【${sub.emoji || ''} ${sub.name} 學習統計】`,
@@ -911,7 +918,21 @@
       loadingEl.remove();
       if (err.message === 'NO_KEY') { checkApiKey(); }
       else {
-        const d = appendMessage('model', `❌ 錯誤：${err.message}`);
+        const msg = err.message || '';
+        let hint;
+        if (/API_KEY_INVALID|api key not valid/i.test(msg))
+          hint = '❌ API Key 無效，請至「設定」頁面重新輸入正確的 Gemini API Key。';
+        else if (/quota|RESOURCE_EXHAUSTED/i.test(msg))
+          hint = '❌ API 配額已用完，請稍後再試或至 Google AI Studio 確認用量。';
+        else if (/PERMISSION_DENIED/i.test(msg))
+          hint = '❌ 權限不足，請確認 API Key 是否已啟用 Gemini API。';
+        else if (/Failed to fetch|NetworkError|network/i.test(msg))
+          hint = '❌ 網路連線失敗，請確認網路後再試。';
+        else if (/timeout|DEADLINE_EXCEEDED/i.test(msg))
+          hint = '❌ 請求逾時，請稍後再試。';
+        else
+          hint = `❌ 發生錯誤，請稍後再試。（${msg}）`;
+        const d = appendMessage('model', hint);
         d.classList.add('error');
       }
     } finally {
