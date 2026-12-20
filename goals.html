@@ -196,8 +196,10 @@
 
       if (list.length === 0) {
         el.innerHTML = `<div class="empty-state">
-          <div class="empty-icon">${currentTab === 'active' ? '🎯' : '✅'}</div>
-          <p>${currentTab === 'active' ? '尚無進行中目標，點擊「新增目標」開始！' : '尚無已完成目標'}</p>
+          <div class="empty-icon" aria-hidden="true">${currentTab === 'active' ? '🌿' : '✨'}</div>
+          <p><strong>${currentTab === 'active' ? '尚無進行中的目標' : '尚無已完成目標'}</strong></p>
+          <p style="margin-top:6px;font-size:0.85rem;">${currentTab === 'active' ? '從一個小目標開始，累積每天的學習成果。' : '完成目標後，成果會收在這裡。'}</p>
+          ${currentTab === 'active' ? '<button class="btn btn-primary empty-state-action" type="button" onclick="openModal()">＋ 新增第一個目標</button>' : ''}
         </div>`;
         return;
       }

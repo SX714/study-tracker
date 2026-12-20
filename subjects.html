@@ -274,9 +274,12 @@
       const grid     = document.getElementById('subjects-grid');
 
       if (subjects.length === 0) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:60px 0;">
-          <div class="empty-icon">📭</div>
-          <p>尚無學習項目，點擊「新增學習項目」開始吧！</p></div>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:60px 20px;">
+          <div class="empty-icon" aria-hidden="true">🌿</div>
+          <p><strong>還沒有學習項目</strong></p>
+          <p style="margin-top:6px;font-size:0.85rem;">先建立一個科目，開始規劃每段專注時間。</p>
+          <button class="btn btn-primary empty-state-action" type="button" onclick="openModal()">＋ 新增第一個學習項目</button>
+        </div>`;
         return;
       }
 

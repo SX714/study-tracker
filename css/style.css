@@ -12,14 +12,18 @@
   --bg:           #faf8f5;
   --surface:      #fffdfa;
   --surface-2:    #f3ede6;
-  --border:       #e8ded2;
+  --border:       #eae5dc;
   --text:         #332c27;
   --text-muted:   #746a60;
   --text-light:   #9b9186;
   --radius:       12px;
   --radius-sm:    8px;
-  --shadow:       0 2px 8px rgba(0, 0, 0, 0.07);
-  --shadow-md:    0 4px 16px rgba(0, 0, 0, 0.10);
+  --card-radius:  12px;
+  --modal-backdrop: rgba(51,44,39,0.32);
+  --accent-soft:  #f1dfc8;
+  --accent-on-soft: #80552e;
+  --shadow:       0 1px 3px rgba(70, 56, 43, 0.04);
+  --shadow-md:    0 3px 10px rgba(70, 56, 43, 0.08);
   --nav-height:   60px;
   --transition:   0.2s ease;
 }
@@ -38,12 +42,15 @@ body.dark {
   --bg:           #181615;
   --surface:      #211d1a;
   --surface-2:    #2a2521;
-  --border:       #3b332d;
+  --border:       #2c2825;
   --text:         #f2e7d5;
   --text-muted:   #c7b99f;
   --text-light:   #9e927d;
-  --shadow:       0 2px 8px rgba(0, 0, 0, 0.30);
-  --shadow-md:    0 4px 16px rgba(0, 0, 0, 0.40);
+  --shadow:       0 1px 3px rgba(0, 0, 0, 0.16);
+  --shadow-md:    0 3px 10px rgba(0, 0, 0, 0.24);
+  --modal-backdrop: rgba(24,22,21,0.58);
+  --accent-soft:  #4a3827;
+  --accent-on-soft: #e4b96f;
 }
 
 /* badge 深色覆蓋（hard-coded 色彩） */
@@ -59,8 +66,8 @@ body.dark .test-result.success { background: #34402d; color: #bac99f; }
 body.dark .test-result.error   { background: #4a2d27; color: #e69a87; }
 
 /* diary 深色覆蓋 */
-body.dark .diary-card          { background: #211d1a; border-color: #3b332d; }
-body.dark .diary-date-group h3 { color: #c7b99f; border-color: #3b332d; }
+body.dark .diary-card          { background: #211d1a; border-color: #2c2825; }
+body.dark .diary-date-group h3 { color: #c7b99f; border-color: #2c2825; }
 body.dark .diary-summary       { background: #181615; color: #c7b99f; }
 
 /* ===========================
@@ -221,7 +228,7 @@ main {
    =========================== */
 .card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: var(--card-radius);
   padding: 20px;
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
@@ -349,7 +356,7 @@ main {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: var(--modal-backdrop);
   z-index: 200;
   align-items: center;
   justify-content: center;
@@ -359,8 +366,9 @@ main {
 
 .modal {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: var(--card-radius);
   padding: 28px;
+  border: 1px solid var(--border);
   width: 100%;
   max-width: 480px;
   box-shadow: var(--shadow-md);
@@ -480,11 +488,27 @@ footer {
 /* 空狀態 */
 .empty-state {
   text-align: center;
-  padding: 48px 20px;
+  padding: 44px 20px;
   color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
 }
-.empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
-.empty-state p { font-size: 0.9rem; }
+.empty-state .empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-on-soft);
+  font-size: 2.2rem;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.empty-state p { font-size: 0.92rem; }
+.empty-state-action { margin-top: 16px; }
 
 /* ===========================
    RWD — 響應式斷點
@@ -620,7 +644,7 @@ footer {
 .diary-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--card-radius);
   padding: 16px 20px;
   box-shadow: var(--shadow);
   margin-bottom: 10px;
@@ -791,9 +815,9 @@ footer {
 /* 深色模式覆蓋 */
 body.dark .sync-status-badge         { background: #2a2521; color: #c7b99f; }
 body.dark .sync-status-badge.success { background: #34402d; color: #bac99f; }
-body.dark .sync-btn-google           { background: #211d1a; color: #f2e7d5; border-color: #3b332d; }
+body.dark .sync-btn-google           { background: #211d1a; color: #f2e7d5; border-color: #2c2825; }
 body.dark .sync-btn-google:hover     { background: #2a2521; }
-body.dark .sync-user-card            { background: #181615; border-color: #3b332d; }
+body.dark .sync-user-card            { background: #181615; border-color: #2c2825; }
 body.dark .sync-msg                  { background: #2a2521; color: #c7b99f; }
 body.dark .sync-msg.success          { background: #34402d; color: #bac99f; }
 body.dark .sync-msg.error            { background: #4a2d27; color: #e69a87; }
