@@ -209,7 +209,7 @@
   <script src="js/ai-chat.js"></script>
   <script>
     Chart.defaults.font.family = '-apple-system, "Segoe UI", system-ui, sans-serif';
-    Chart.defaults.color = '#5a6a7e';
+    Chart.defaults.color = document.body.classList.contains('dark') ? '#c7b99f' : '#746a60';
 
     let currentRange = 'week';
     let rangeStart, rangeEnd;
@@ -313,7 +313,7 @@
         data: {
           labels: weekLabels.map(d => d.slice(5)),
           datasets: [{ label: '學習時間（小時）', data: weekData,
-            borderColor: '#4a9eff', backgroundColor: 'rgba(74,158,255,0.1)',
+            borderColor: '#c58a45', backgroundColor: 'rgba(197,138,69,0.12)',
             tension: 0.3, fill: true, pointRadius: 4 }]
         },
         options: { responsive: true, plugins: { legend: { display: false } },

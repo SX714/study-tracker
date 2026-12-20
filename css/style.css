@@ -2,19 +2,20 @@
    CSS 變數（全站共用）
    =========================== */
 :root {
-  --primary:      #1e3a5f;
-  --primary-light:#2a4f80;
-  --accent:       #4a9eff;
-  --accent-dark:  #2d7dd2;
-  --success:      #22c55e;
-  --warning:      #f59e0b;
-  --danger:       #ef4444;
-  --bg:           #f0f4f8;
-  --surface:      #ffffff;
-  --border:       #e2e8f0;
-  --text:         #1a2332;
-  --text-muted:   #5a6a7e;
-  --text-light:   #94a3b8;
+  --primary:      #7a5a43;
+  --primary-light:#947158;
+  --accent:       #c58a45;
+  --accent-dark:  #a66b32;
+  --success:      #7c9168;
+  --warning:      #d49a45;
+  --danger:       #b85c4a;
+  --bg:           #faf8f5;
+  --surface:      #fffdfa;
+  --surface-2:    #f3ede6;
+  --border:       #e8ded2;
+  --text:         #332c27;
+  --text-muted:   #746a60;
+  --text-light:   #9b9186;
   --radius:       12px;
   --radius-sm:    8px;
   --shadow:       0 2px 8px rgba(0, 0, 0, 0.07);
@@ -27,33 +28,40 @@
    深色模式 — body.dark 覆蓋
    =========================== */
 body.dark {
-  --bg:           #0f1923;
-  --surface:      #1a2535;
-  --surface-2:    #243044;
-  --border:       #2d3f55;
-  --text:         #e2e8f0;
-  --text-muted:   #94a3b8;
-  --text-light:   #64748b;
+  --primary:      #2a2420;
+  --primary-light:#3a3029;
+  --accent:       #d7ae67;
+  --accent-dark:  #c18a42;
+  --success:      #96a67a;
+  --warning:      #e1ad62;
+  --danger:       #d77b68;
+  --bg:           #181615;
+  --surface:      #211d1a;
+  --surface-2:    #2a2521;
+  --border:       #3b332d;
+  --text:         #f2e7d5;
+  --text-muted:   #c7b99f;
+  --text-light:   #9e927d;
   --shadow:       0 2px 8px rgba(0, 0, 0, 0.30);
   --shadow-md:    0 4px 16px rgba(0, 0, 0, 0.40);
 }
 
 /* badge 深色覆蓋（hard-coded 色彩） */
-body.dark .badge-blue   { background: #1e3a5f; color: #93c5fd; }
-body.dark .badge-green  { background: #14532d; color: #86efac; }
-body.dark .badge-yellow { background: #422006; color: #fde68a; }
-body.dark .badge-red    { background: #450a0a; color: #fca5a5; }
-body.dark .badge-purple { background: #2e1065; color: #c4b5fd; }
-body.dark .badge-gray   { background: #1e2a3a; color: #94a3b8; }
+body.dark .badge-blue   { background: #4a3827; color: #e4b96f; }
+body.dark .badge-green  { background: #34402d; color: #bac99f; }
+body.dark .badge-yellow { background: #4b3822; color: #f0c98a; }
+body.dark .badge-red    { background: #4a2d27; color: #e69a87; }
+body.dark .badge-purple { background: #46372f; color: #dcc0aa; }
+body.dark .badge-gray   { background: #302a26; color: #c7b99f; }
 
 /* settings.html test-result 深色覆蓋 */
-body.dark .test-result.success { background: #14532d; color: #86efac; }
-body.dark .test-result.error   { background: #450a0a; color: #fca5a5; }
+body.dark .test-result.success { background: #34402d; color: #bac99f; }
+body.dark .test-result.error   { background: #4a2d27; color: #e69a87; }
 
 /* diary 深色覆蓋 */
-body.dark .diary-card          { background: #1a2535; border-color: #2d3f55; }
-body.dark .diary-date-group h3 { color: #94a3b8; border-color: #2d3f55; }
-body.dark .diary-summary       { background: #0f1923; color: #94a3b8; }
+body.dark .diary-card          { background: #211d1a; border-color: #3b332d; }
+body.dark .diary-date-group h3 { color: #c7b99f; border-color: #3b332d; }
+body.dark .diary-summary       { background: #181615; color: #c7b99f; }
 
 /* ===========================
    Reset & Base
@@ -327,12 +335,12 @@ main {
   font-weight: 600;
 }
 
-.badge-blue    { background: #dbeafe; color: #1d4ed8; }
-.badge-green   { background: #dcfce7; color: #15803d; }
-.badge-yellow  { background: #fef9c3; color: #a16207; }
-.badge-red     { background: #fee2e2; color: #b91c1c; }
-.badge-purple  { background: #ede9fe; color: #6d28d9; }
-.badge-gray    { background: #f1f5f9; color: #475569; }
+.badge-blue    { background: #f0dfc9; color: #80552e; }
+.badge-green   { background: #e2e8d8; color: #5d704a; }
+.badge-yellow  { background: #f7e7bd; color: #946622; }
+.badge-red     { background: #f2ddd5; color: #985443; }
+.badge-purple  { background: #eadfd5; color: #775d4d; }
+.badge-gray    { background: #eee9e2; color: #665d54; }
 
 /* ===========================
    Modal
@@ -409,7 +417,7 @@ main {
 .form-textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(74,158,255,0.15);
+  box-shadow: 0 0 0 3px rgba(197,138,69,0.18);
 }
 
 .form-textarea { resize: vertical; min-height: 80px; }
@@ -429,7 +437,7 @@ main {
   font-size: 1.4rem;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(74,158,255,0.4);
+  box-shadow: 0 4px 16px rgba(197,138,69,0.38);
   z-index: 150;
   display: flex;
   align-items: center;
@@ -706,8 +714,8 @@ footer {
   color: var(--text-muted);
 }
 .sync-status-badge.success {
-  background: #dcfce7;
-  color: #15803d;
+  background: #e2e8d8;
+  color: #5d704a;
 }
 
 /* Google 登入按鈕 */
@@ -772,8 +780,8 @@ footer {
   color: var(--text-muted);
 }
 .sync-msg.success {
-  background: #dcfce7;
-  color: #15803d;
+  background: #e2e8d8;
+  color: #5d704a;
 }
 .sync-msg.error {
   background: #fee2e2;
@@ -781,11 +789,11 @@ footer {
 }
 
 /* 深色模式覆蓋 */
-body.dark .sync-status-badge         { background: #243044; color: #94a3b8; }
-body.dark .sync-status-badge.success { background: #14532d; color: #86efac; }
-body.dark .sync-btn-google           { background: #1a2535; color: #e2e8f0; border-color: #2d3f55; }
-body.dark .sync-btn-google:hover     { background: #243044; }
-body.dark .sync-user-card            { background: #0f1923; border-color: #2d3f55; }
-body.dark .sync-msg                  { background: #243044; color: #94a3b8; }
-body.dark .sync-msg.success          { background: #14532d; color: #86efac; }
-body.dark .sync-msg.error            { background: #450a0a; color: #fca5a5; }
+body.dark .sync-status-badge         { background: #2a2521; color: #c7b99f; }
+body.dark .sync-status-badge.success { background: #34402d; color: #bac99f; }
+body.dark .sync-btn-google           { background: #211d1a; color: #f2e7d5; border-color: #3b332d; }
+body.dark .sync-btn-google:hover     { background: #2a2521; }
+body.dark .sync-user-card            { background: #181615; border-color: #3b332d; }
+body.dark .sync-msg                  { background: #2a2521; color: #c7b99f; }
+body.dark .sync-msg.success          { background: #34402d; color: #bac99f; }
+body.dark .sync-msg.error            { background: #4a2d27; color: #e69a87; }

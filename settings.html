@@ -93,7 +93,7 @@
       display: none;
     }
     .test-result.success {
-      background: #dcfce7; color: #15803d; display: block;
+      background: #e2e8d8; color: #5d704a; display: block;
     }
     .test-result.error {
       background: #fee2e2; color: #b91c1c; display: block;
@@ -422,7 +422,7 @@
           });
           const el = document.getElementById('import-result');
           if (imported > 0) {
-            el.style.cssText = 'display:block; background:#dcfce7; color:#15803d;';
+            el.style.cssText = 'display:block; background:#e2e8d8; color:#5d704a;';
             el.textContent = `✅ 成功匯入 ${imported} 項資料（學習項目、記錄、目標）。頁面將重新整理。`;
             setTimeout(() => location.reload(), 1500);
           } else {
