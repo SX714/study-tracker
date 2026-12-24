@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>統計圖表 — Study Tracker</title>
+  <title data-i18n="stats_document_title">統計圖表 — Study Tracker</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n.js"></script>
   <style>
     .filter-tabs {
       display: flex;
@@ -98,13 +99,13 @@
       <span class="brand-icon">📚</span> Study Tracker
     </a>
     <ul class="nav-links">
-      <li><a href="index.html"><span class="nav-icon">🏠</span> 主頁</a></li>
-      <li><a href="subjects.html"><span class="nav-icon">📖</span> 學習項目</a></li>
-      <li><a href="timer.html"><span class="nav-icon">⏱️</span> 計時器</a></li>
-      <li><a href="stats.html" class="active"><span class="nav-icon">📊</span> 統計圖表</a></li>
-      <li><a href="goals.html"><span class="nav-icon">🎯</span> 目標計畫</a></li>
-      <li><a href="diary.html"><span class="nav-icon">📓</span> 日記</a></li>
-      <li><a href="settings.html"><span class="nav-icon">⚙️</span> 設定</a></li>
+      <li><a href="index.html"><span class="nav-icon">🏠</span> <span data-i18n="nav_home">主頁</span></a></li>
+      <li><a href="subjects.html"><span class="nav-icon">📖</span> <span data-i18n="nav_subjects">學習項目</span></a></li>
+      <li><a href="timer.html"><span class="nav-icon">⏱️</span> <span data-i18n="nav_timer">計時器</span></a></li>
+      <li><a href="stats.html" class="active"><span class="nav-icon">📊</span> <span data-i18n="nav_stats">統計圖表</span></a></li>
+      <li><a href="goals.html"><span class="nav-icon">🎯</span> <span data-i18n="nav_goals">目標計畫</span></a></li>
+      <li><a href="diary.html"><span class="nav-icon">📓</span> <span data-i18n="nav_diary">日記</span></a></li>
+      <li><a href="settings.html"><span class="nav-icon">⚙️</span> <span data-i18n="nav_settings">設定</span></a></li>
     </ul>
     <div class="nav-right">
       <div id="nav-user-avatar-wrap" style="display:none; cursor:pointer;" title="已登入" onclick="location.href='settings.html'">
@@ -119,61 +120,61 @@
   <main>
     <div class="page-header">
       <div>
-        <h1>📊 統計圖表</h1>
-        <p class="text-muted">分析你的學習時間與項目分佈</p>
+        <h1>📊 <span data-i18n="stats_title">統計圖表</span></h1>
+        <p class="text-muted" data-i18n="stats_subtitle">分析你的學習時間與項目分佈</p>
       </div>
     </div>
 
     <!-- 日期篩選 -->
     <div class="filter-tabs">
-      <button class="filter-tab active" data-range="week">本週</button>
-      <button class="filter-tab" data-range="month">本月</button>
-      <button class="filter-tab" data-range="custom">自訂</button>
+      <button class="filter-tab active" data-range="week" data-i18n="range_week">本週</button>
+      <button class="filter-tab" data-range="month" data-i18n="range_month">本月</button>
+      <button class="filter-tab" data-range="custom" data-i18n="range_custom">自訂</button>
       <div id="custom-range" style="display:none; align-items:center; gap:8px;">
         <input type="date" class="form-input" id="date-start" style="width:auto; padding:6px 10px;">
         <span style="color:var(--text-muted)">～</span>
         <input type="date" class="form-input" id="date-end" style="width:auto; padding:6px 10px;">
-        <button class="btn btn-primary btn-sm" id="apply-range">套用</button>
+        <button class="btn btn-primary btn-sm" id="apply-range" data-i18n="apply_range">套用</button>
       </div>
     </div>
 
     <!-- 無資料空狀態 -->
     <div id="charts-empty" class="empty-state" style="display:none;">
       <div class="empty-icon" aria-hidden="true">🌱</div>
-      <p><strong>還沒有學習記錄</strong></p>
-      <p style="margin-top:6px; font-size:0.85rem;">完成第一段專注，就能在這裡看到學習節奏。</p>
-      <a class="btn btn-primary empty-state-action" href="timer.html">⏱ 前往計時器開始第一段專注</a>
+      <p><strong data-i18n="stats_empty_title">還沒有學習記錄</strong></p>
+      <p data-i18n="stats_empty_copy" style="margin-top:6px; font-size:0.85rem;">完成第一段專注，就能在這裡看到學習節奏。</p>
+      <a class="btn btn-primary empty-state-action" href="timer.html">⏱ <span data-i18n="stats_empty_action">前往計時器開始第一段專注</span></a>
     </div>
 
     <!-- 圖表區（有資料時顯示） -->
     <div id="charts-area">
       <div class="charts-grid">
         <div class="chart-card full-width">
-          <div class="chart-title">📅 每日學習時間（分項目）</div>
+          <div class="chart-title">📅 <span data-i18n="chart_daily">每日學習時間（分項目）</span></div>
           <canvas id="chart-daily" height="100"></canvas>
         </div>
         <div class="chart-card">
-          <div class="chart-title">📈 每週趨勢（小時）</div>
+          <div class="chart-title">📈 <span data-i18n="chart_weekly">每週趨勢（小時）</span></div>
           <canvas id="chart-weekly" height="200"></canvas>
         </div>
         <div class="chart-card">
-          <div class="chart-title">🥧 學習項目時間分佈</div>
+          <div class="chart-title">🥧 <span data-i18n="chart_subject_distribution">學習項目時間分佈</span></div>
           <canvas id="chart-doughnut" height="200"></canvas>
         </div>
       </div>
 
       <!-- 統計表格 -->
       <div class="card mb-24">
-        <div class="card-title mb-16">📋 各學習項目統計</div>
+        <div class="card-title mb-16">📋 <span data-i18n="stats_table_title">各學習項目統計</span></div>
         <div id="stats-table-wrap">
           <table class="stats-table">
             <thead>
               <tr>
-                <th>學習項目</th>
-                <th>總時間</th>
-                <th>學習次數</th>
-                <th>平均每次</th>
-                <th>完成番茄</th>
+                <th data-i18n="stats_subject">學習項目</th>
+                <th data-i18n="stats_total_time">總時間</th>
+                <th data-i18n="stats_sessions">學習次數</th>
+                <th data-i18n="stats_average">平均每次</th>
+                <th data-i18n="stats_pomodoros">完成番茄</th>
               </tr>
             </thead>
             <tbody id="stats-tbody"></tbody>
@@ -184,11 +185,11 @@
       <!-- 學習記錄明細（可刪除） -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <div class="card-title" style="margin-bottom:0">📝 學習記錄明細</div>
+          <div class="card-title" style="margin-bottom:0">📝 <span data-i18n="session_details">學習記錄明細</span></div>
           <div style="display:flex; align-items:center; gap:10px;">
             <span id="sessions-count" style="font-size:0.82rem; color:var(--text-muted);"></span>
             <button class="btn btn-ghost btn-sm" id="clear-all-sessions-btn"
-                    style="color:var(--danger);">🗑 清除全部</button>
+                    style="color:var(--danger);">🗑 <span data-i18n="clear_all">清除全部</span></button>
           </div>
         </div>
         <div id="sessions-list"></div>
@@ -196,7 +197,7 @@
     </div>
   </main>
 
-  <footer>© 2025 Study Tracker — 純前端學習追蹤工具</footer>
+  <footer data-i18n="footer_text">© 2025 Study Tracker — 純前端學習追蹤工具</footer>
   <button class="ai-fab" id="ai-fab-btn" title="AI 學習助理">💬</button>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

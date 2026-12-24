@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>計時器 — Study Tracker</title>
+  <title data-i18n="timer_document_title">計時器 — Study Tracker</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n.js"></script>
   <style>
     .timer-container {
       max-width: 500px;
@@ -114,13 +115,13 @@
       <span class="brand-icon">📚</span> Study Tracker
     </a>
     <ul class="nav-links">
-      <li><a href="index.html"><span class="nav-icon">🏠</span> 主頁</a></li>
-      <li><a href="subjects.html"><span class="nav-icon">📖</span> 學習項目</a></li>
-      <li><a href="timer.html" class="active"><span class="nav-icon">⏱️</span> 計時器</a></li>
-      <li><a href="stats.html"><span class="nav-icon">📊</span> 統計圖表</a></li>
-      <li><a href="goals.html"><span class="nav-icon">🎯</span> 目標計畫</a></li>
-      <li><a href="diary.html"><span class="nav-icon">📓</span> 日記</a></li>
-      <li><a href="settings.html"><span class="nav-icon">⚙️</span> 設定</a></li>
+      <li><a href="index.html"><span class="nav-icon">🏠</span> <span data-i18n="nav_home">主頁</span></a></li>
+      <li><a href="subjects.html"><span class="nav-icon">📖</span> <span data-i18n="nav_subjects">學習項目</span></a></li>
+      <li><a href="timer.html" class="active"><span class="nav-icon">⏱️</span> <span data-i18n="nav_timer">計時器</span></a></li>
+      <li><a href="stats.html"><span class="nav-icon">📊</span> <span data-i18n="nav_stats">統計圖表</span></a></li>
+      <li><a href="goals.html"><span class="nav-icon">🎯</span> <span data-i18n="nav_goals">目標計畫</span></a></li>
+      <li><a href="diary.html"><span class="nav-icon">📓</span> <span data-i18n="nav_diary">日記</span></a></li>
+      <li><a href="settings.html"><span class="nav-icon">⚙️</span> <span data-i18n="nav_settings">設定</span></a></li>
     </ul>
     <div class="nav-right">
       <div id="nav-user-avatar-wrap" style="display:none; cursor:pointer;" title="已登入" onclick="location.href='settings.html'">
@@ -135,29 +136,29 @@
   <main>
     <div class="page-header">
       <div>
-        <h1>⏱️ 專注計時器</h1>
-        <p class="text-muted">番茄鐘或自由計時，開始累積學習時數</p>
+        <h1>⏱️ <span data-i18n="timer_title">專注計時器</span></h1>
+        <p class="text-muted" data-i18n="timer_subtitle">番茄鐘或自由計時，開始累積學習時數</p>
       </div>
     </div>
 
     <div class="timer-container">
       <!-- 模式切換 -->
       <div class="mode-tabs">
-        <button class="mode-tab active" data-mode="pomodoro">🍅 番茄鐘</button>
-        <button class="mode-tab" data-mode="free">⏱ 自由計時</button>
+        <button class="mode-tab active" data-mode="pomodoro">🍅 <span data-i18n="timer_mode_pomodoro">番茄鐘</span></button>
+        <button class="mode-tab" data-mode="free">⏱ <span data-i18n="timer_mode_free">自由計時</span></button>
       </div>
 
       <!-- 學習項目選擇 -->
       <div class="form-group mb-24">
-        <label class="form-label">選擇學習項目 *</label>
+        <label class="form-label" data-i18n="timer_subject_label">選擇學習項目 *</label>
         <select class="form-select" id="subject-select">
-          <option value="">— 請選擇學習項目 —</option>
+          <option value="" data-i18n="timer_subject_placeholder">— 請選擇學習項目 —</option>
         </select>
       </div>
 
       <!-- 計時器主畫面 -->
       <div class="timer-card">
-        <div class="timer-phase-label" id="phase-label">專注時間</div>
+        <div class="timer-phase-label" id="phase-label" data-i18n="timer_phase_focus">🍅 專注時間</div>
         <div class="timer-display" id="timer-display">25:00</div>
 
         <!-- 番茄進度點（番茄鐘模式用）-->
@@ -169,23 +170,23 @@
         </div>
 
         <div class="timer-controls">
-          <button class="btn btn-primary btn-lg" id="start-btn">▶ 開始</button>
-          <button class="btn btn-success btn-lg" id="save-btn" style="display:none;">💾 計入時數</button>
-          <button class="btn btn-ghost btn-lg" id="reset-btn">↺ 重置</button>
+          <button class="btn btn-primary btn-lg" id="start-btn">▶ <span data-i18n="timer_start">開始</span></button>
+          <button class="btn btn-success btn-lg" id="save-btn" style="display:none;">💾 <span data-i18n="timer_save">計入時數</span></button>
+          <button class="btn btn-ghost btn-lg" id="reset-btn">↺ <span data-i18n="timer_reset">重置</span></button>
         </div>
       </div>
 
       <!-- 本次記錄 -->
       <div class="session-log" id="session-log">
-        <div class="card-title mb-16">📋 本次工作階段</div>
+        <div class="card-title mb-16">📋 <span data-i18n="timer_session_log">本次工作階段</span></div>
         <div id="session-log-list">
-          <p style="font-size:0.85rem; color:var(--text-muted);">尚無完成記錄</p>
+          <p style="font-size:0.85rem; color:var(--text-muted);" data-i18n="timer_no_sessions">尚無完成記錄</p>
         </div>
       </div>
     </div>
   </main>
 
-  <footer>© 2025 Study Tracker — 純前端學習追蹤工具</footer>
+  <footer data-i18n="footer_text">© 2025 Study Tracker — 純前端學習追蹤工具</footer>
   <button class="ai-fab" id="ai-fab-btn" title="AI 學習助理">💬</button>
 
   <!-- 日記記錄 Modal -->
@@ -241,9 +242,9 @@
     });
 
     const PHASES = {
-      work:       { label: '🍅 專注時間', minutes: settings.pomodoroMinutes || 25 },
-      shortBreak: { label: '☕ 短休息',   minutes: settings.shortBreakMinutes || 5 },
-      longBreak:  { label: '🛌 長休息',   minutes: settings.longBreakMinutes || 15 }
+      work:       { label: window.t('timer_phase_focus'), minutes: settings.pomodoroMinutes || 25 },
+      shortBreak: { label: window.t('timer_phase_short_break'), minutes: settings.shortBreakMinutes || 5 },
+      longBreak:  { label: window.t('timer_phase_long_break'), minutes: settings.longBreakMinutes || 15 }
     };
 
     let mode        = 'pomodoro'; // 'pomodoro' | 'free'
@@ -339,7 +340,7 @@
       document.getElementById('pomodoro-dots').style.display =
         m === 'pomodoro' ? 'flex' : 'none';
       if (m === 'free') {
-        document.getElementById('phase-label').textContent = '⏱ 自由計時';
+        document.getElementById('phase-label').textContent = window.t('timer_free_phase');
         document.getElementById('timer-display').textContent = '00:00:00';
       }
     }
@@ -370,7 +371,7 @@
       if (!sel.value) { alert('請先選擇學習項目！'); return; }
       running = true;
       sessionStart = sessionStart || new Date();
-      document.getElementById('start-btn').textContent = '⏸ 暫停';
+      document.getElementById('start-btn').textContent = `⏸ ${window.t('timer_pause')}`;
       document.getElementById('start-btn').classList.replace('btn-primary', 'btn-warning');
 
       intervalId = setInterval(() => {
@@ -392,7 +393,7 @@
     function pauseTimer() {
       running = false;
       clearInterval(intervalId);
-      document.getElementById('start-btn').textContent = '▶ 繼續';
+      document.getElementById('start-btn').textContent = `▶ ${window.t('timer_resume')}`;
       document.getElementById('start-btn').classList.replace('btn-warning', 'btn-primary');
     }
 
@@ -403,7 +404,7 @@
       remaining = PHASES[phase].minutes * 60;
       sessionStart = null;
       sel._prevValue = sel.value; // 重置後同步 _prevValue，避免下次切換重複計算
-      document.getElementById('start-btn').textContent = '▶ 開始';
+      document.getElementById('start-btn').textContent = `▶ ${window.t('timer_start')}`;
       document.getElementById('start-btn').classList.remove('btn-warning');
       document.getElementById('start-btn').classList.add('btn-primary');
       document.getElementById('save-btn').style.display = 'none';

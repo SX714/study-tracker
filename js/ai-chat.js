@@ -148,7 +148,7 @@
           <div id="ai-chat-header-left">
             <span id="ai-chat-icon">🤖</span>
             <div>
-              <div id="ai-chat-title">AI 學習助理</div>
+              <div id="ai-chat-title" data-i18n="ai_assistant_title">AI 學習助理</div>
               <div id="ai-chat-context"></div>
             </div>
           </div>
@@ -198,7 +198,7 @@
           <!-- 科目統計快捷列（點擊「插入統計」後展開） -->
           <div id="ai-stats-picker" style="display:none;"></div>
           <div id="ai-input-row">
-            <textarea id="ai-chat-input" placeholder="輸入問題，Enter 送出…" rows="1" maxlength="2000"></textarea>
+            <textarea id="ai-chat-input" data-i18n-placeholder="ai_placeholder" placeholder="輸入問題，Enter 送出..." rows="1" maxlength="2000"></textarea>
             <button id="ai-chat-send" title="送出">➤</button>
           </div>
         </div>
@@ -217,6 +217,7 @@
     injectStyles();
     bindEvents();
     updateContext();
+    applyAiLanguage(window.getCurrentLanguage?.());
   }
 
   /* ===========================
@@ -960,6 +961,19 @@
   } else {
     injectWidget();
   }
+
+  function applyAiLanguage(lang) {
+    const title = document.getElementById('ai-chat-title');
+    const input = document.getElementById('ai-chat-input');
+    const pickerTitle = document.getElementById('ai-stats-picker-title');
+    if (title) title.textContent = window.t ? window.t('ai_assistant_title') : title.textContent;
+    if (input) input.placeholder = window.t ? window.t('ai_placeholder') : input.placeholder;
+    if (pickerTitle) pickerTitle.textContent = window.t ? `📊 ${window.t('ai_insert_prompt')}` : pickerTitle.textContent;
+  }
+
+  document.addEventListener('studyTrackerLanguageChange', (event) => {
+    applyAiLanguage(event.detail?.lang);
+  });
 
   // 移除靜態 ai-fab-btn（若存在）
   document.addEventListener('DOMContentLoaded', () => {

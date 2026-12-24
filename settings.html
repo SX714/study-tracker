@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>設定 — Study Tracker</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n.js"></script>
   <style>
     /* 外觀設定 — 主題切換 radio group */
     .theme-options {
@@ -123,13 +124,13 @@
       <span class="brand-icon">📚</span> Study Tracker
     </a>
     <ul class="nav-links">
-      <li><a href="index.html"><span class="nav-icon">🏠</span> 主頁</a></li>
-      <li><a href="subjects.html"><span class="nav-icon">📖</span> 學習項目</a></li>
-      <li><a href="timer.html"><span class="nav-icon">⏱️</span> 計時器</a></li>
-      <li><a href="stats.html"><span class="nav-icon">📊</span> 統計圖表</a></li>
-      <li><a href="goals.html"><span class="nav-icon">🎯</span> 目標計畫</a></li>
-      <li><a href="diary.html"><span class="nav-icon">📓</span> 日記</a></li>
-      <li><a href="settings.html" class="active"><span class="nav-icon">⚙️</span> 設定</a></li>
+      <li><a href="index.html"><span class="nav-icon">🏠</span> <span data-i18n="nav_home">主頁</span></a></li>
+      <li><a href="subjects.html"><span class="nav-icon">📖</span> <span data-i18n="nav_subjects">學習項目</span></a></li>
+      <li><a href="timer.html"><span class="nav-icon">⏱️</span> <span data-i18n="nav_timer">計時器</span></a></li>
+      <li><a href="stats.html"><span class="nav-icon">📊</span> <span data-i18n="nav_stats">統計圖表</span></a></li>
+      <li><a href="goals.html"><span class="nav-icon">🎯</span> <span data-i18n="nav_goals">目標計畫</span></a></li>
+      <li><a href="diary.html"><span class="nav-icon">📓</span> <span data-i18n="nav_diary">日記</span></a></li>
+      <li><a href="settings.html" class="active"><span class="nav-icon">⚙️</span> <span data-i18n="nav_settings">設定</span></a></li>
     </ul>
     <div class="nav-right">
       <div id="nav-user-avatar-wrap" style="display:none; cursor:pointer;" title="已登入" onclick="location.href='settings.html'">
@@ -144,14 +145,14 @@
   <main style="max-width: 640px;">
     <div class="page-header">
       <div>
-        <h1>⚙️ 設定</h1>
-        <p class="text-muted">管理 AI 金鑰與計時器預設值</p>
+        <h1 data-i18n="settings_title">⚙️ 設定</h1>
+        <p class="text-muted" data-i18n="settings_subtitle">管理 AI 金鑰與計時器預設值</p>
       </div>
     </div>
 
     <!-- AI 設定 -->
     <div class="settings-section">
-      <div class="settings-section-title">🤖 Gemini AI 設定</div>
+      <div class="settings-section-title" data-i18n="ai_settings_title">🤖 Gemini AI 設定</div>
 
       <div class="form-group">
         <label class="form-label">Gemini API Key</label>
@@ -182,9 +183,9 @@
       </div>
 
       <div style="display:flex; gap:8px; align-items:center;">
-        <button class="btn btn-primary" id="save-key-btn">💾 儲存 Key</button>
-        <button class="btn btn-ghost" id="test-key-btn">🔌 測試連線</button>
-        <button class="btn btn-ghost" id="clear-key-btn" style="color:var(--danger);">🗑 清除</button>
+        <button class="btn btn-primary" id="save-key-btn" data-i18n="btn_save_key">💾 儲存 Key</button>
+        <button class="btn btn-ghost" id="test-key-btn" data-i18n="btn_test_conn">🔌 測試連線</button>
+        <button class="btn btn-ghost" id="clear-key-btn" data-i18n="btn_clear" style="color:var(--danger);">🗑 清除</button>
       </div>
 
       <div class="test-result" id="test-result"></div>
@@ -192,14 +193,14 @@
 
     <!-- 計時器設定 -->
     <div class="settings-section">
-      <div class="settings-section-title">⏱️ 番茄鐘預設值</div>
+      <div class="settings-section-title" data-i18n="pomodoro_title">⏱️ 番茄鐘預設值</div>
       <div class="settings-grid">
         <div class="form-group">
-          <label class="form-label">番茄鐘時長（分鐘）</label>
+          <label class="form-label" data-i18n="pomodoro_focus">番茄鐘時長（分鐘）</label>
           <input type="number" class="form-input" id="s-pomodoro" min="1" max="120" value="25">
         </div>
         <div class="form-group">
-          <label class="form-label">短休息時長（分鐘）</label>
+          <label class="form-label" data-i18n="pomodoro_short_break">短休息時長（分鐘）</label>
           <input type="number" class="form-input" id="s-short" min="1" max="30" value="5">
         </div>
         <div class="form-group">
@@ -214,8 +215,16 @@
       <button class="btn btn-primary mt-8" id="save-timer-btn">💾 儲存設定</button>
     </div>
 
-    <!-- 外觀設定 -->
+    <!-- 語言與外觀設定 -->
     <div class="settings-section">
+      <div class="settings-section-title" data-i18n="lang_label">顯示語言</div>
+      <div class="form-group">
+        <label class="form-label" for="lang-select" data-i18n="lang_label">顯示語言</label>
+        <select class="form-select" id="lang-select">
+          <option value="zh">繁體中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
       <div class="settings-section-title">🎨 外觀設定</div>
       <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
         選擇介面的顯示主題。
