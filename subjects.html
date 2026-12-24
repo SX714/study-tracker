@@ -46,14 +46,18 @@
       margin-top: 6px;
     }
     .color-picker-wrap input[type="color"] {
-      width: 44px;
-      height: 44px;
-      padding: 2px;
+      width: 46px;
+      height: 46px;
+      padding: 3px;
       border: 2px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 50%;
       cursor: pointer;
       background: var(--surface);
     }
+    .color-picker-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-picker-wrap input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+    .color-picker-wrap input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
+    .color-hex-input { width: 104px; text-transform: uppercase; font-family: monospace; }
     .color-preview-swatch {
       width: 36px;
       height: 36px;
@@ -82,6 +86,12 @@
     }
     .emoji-picker {
       display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .emoji-custom-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .emoji-custom-preview {
+      display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--bg); font-size: 1.5rem;
     }
     .emoji-btn {
       font-size: 1.4rem; cursor: pointer; padding: 4px 6px;
@@ -158,6 +168,10 @@
 
       <div class="form-group">
         <label class="form-label">圖示 Emoji</label>
+        <div class="emoji-custom-row">
+          <span class="emoji-custom-preview" id="emoji-custom-preview" aria-hidden="true">📖</span>
+          <input type="text" class="form-input" id="emoji-custom-input" placeholder="輸入 Emoji 或符號">
+        </div>
         <div class="emoji-picker" id="emoji-picker"></div>
       </div>
 
@@ -165,8 +179,7 @@
         <label class="form-label">顏色標籤</label>
         <div class="color-picker-wrap">
           <input type="color" id="color-picker-input" value="#c58a45" title="點擊開啟調色盤">
-          <div class="color-preview-swatch" id="color-preview-swatch" style="background:#c58a45;"></div>
-          <span style="font-size:0.82rem; color:var(--text-muted);">可直接輸入或調色盤選色</span>
+          <input type="text" class="form-input color-hex-input" id="color-hex-input" value="#C58A45" aria-label="Hex 色碼" pattern="#[0-9A-Fa-f]{6}">
         </div>
         <div class="color-presets" id="color-presets"></div>
       </div>
@@ -215,6 +228,8 @@
 
     // 初始化 emoji 選擇器
     const emojiPicker = document.getElementById('emoji-picker');
+    const emojiCustomInput = document.getElementById('emoji-custom-input');
+    const emojiCustomPreview = document.getElementById('emoji-custom-preview');
     EMOJIS.forEach(e => {
       const btn = document.createElement('button');
       btn.className = 'emoji-btn' + (e === selectedEmoji ? ' selected' : '');
@@ -222,6 +237,8 @@
       btn.type = 'button';
       btn.addEventListener('click', () => {
         selectedEmoji = e;
+        emojiCustomInput.value = e;
+        emojiCustomPreview.textContent = e;
         emojiPicker.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
       });
@@ -230,15 +247,22 @@
 
     // 初始化調色盤
     const colorInput = document.getElementById('color-picker-input');
-    const colorPreview = document.getElementById('color-preview-swatch');
+    const colorHexInput = document.getElementById('color-hex-input');
 
     colorInput.addEventListener('input', () => {
-      selectedColor = colorInput.value;
-      colorPreview.style.background = selectedColor;
-      // 取消預設色點選取狀態
-      document.querySelectorAll('.color-preset-dot').forEach(d => {
-        d.classList.toggle('selected', d.dataset.color === selectedColor);
-      });
+      setColor(colorInput.value);
+    });
+
+    colorHexInput.addEventListener('input', () => {
+      const value = colorHexInput.value.trim();
+      if (/^#[0-9a-f]{6}$/i.test(value)) setColor(value);
+    });
+    colorHexInput.addEventListener('change', () => {
+      if (!/^#[0-9a-f]{6}$/i.test(colorHexInput.value.trim())) {
+        colorHexInput.value = selectedColor.toUpperCase();
+      } else {
+        setColor(colorHexInput.value.trim());
+      }
     });
 
     // 初始化預設顏色快速選
@@ -250,11 +274,7 @@
       dot.dataset.color = c;
       dot.title = c;
       dot.addEventListener('click', () => {
-        selectedColor = c;
-        colorInput.value = c;
-        colorPreview.style.background = c;
-        document.querySelectorAll('.color-preset-dot').forEach(d => d.classList.remove('selected'));
-        dot.classList.add('selected');
+        setColor(c);
       });
       colorPresetsEl.appendChild(dot);
     });
@@ -262,7 +282,7 @@
     function setColor(c) {
       selectedColor = c;
       colorInput.value = c;
-      colorPreview.style.background = c;
+      colorHexInput.value = c.toUpperCase();
       document.querySelectorAll('.color-preset-dot').forEach(d => {
         d.classList.toggle('selected', d.dataset.color === c);
       });
@@ -340,10 +360,20 @@
 
     function setEmoji(e) {
       selectedEmoji = e;
+      emojiCustomInput.value = e;
+      emojiCustomPreview.textContent = e || '📖';
       emojiPicker.querySelectorAll('.emoji-btn').forEach(b => {
         b.classList.toggle('selected', b.textContent === e);
       });
     }
+
+    emojiCustomInput.addEventListener('input', () => {
+      selectedEmoji = emojiCustomInput.value.trim() || '📖';
+      emojiCustomPreview.textContent = selectedEmoji;
+      emojiPicker.querySelectorAll('.emoji-btn').forEach(b => {
+        b.classList.toggle('selected', b.textContent === selectedEmoji);
+      });
+    });
 
     function openEdit(id) {
       const subjects = loadData('st_subjects', []);

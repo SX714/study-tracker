@@ -336,6 +336,8 @@ const uiTextTranslations = {
   "未命名話題": "Untitled topic",
   "我": "You",
   "建立新專案": "Create a new project",
+  "輸入 Emoji 或符號": "Enter an emoji or symbol",
+  "Hex 色碼": "Hex color code",
   "選擇日期": "Select date",
   "🍅 番茄": "🍅 Pomodoro",
   "⏱ 自由": "⏱ Free",
