@@ -165,8 +165,34 @@ function subjectIconText(subject, fallback = '') {
   return subject?.emoji || fallback;
 }
 
+function getSubjectForRecord(subjects, record) {
+  if (!record) return null;
+  const subject = subjects.find(item => item.id === record.subjectId);
+  if (subject) return subject;
+  if (!record.subjectName) return null;
+  return {
+    id: record.subjectId,
+    name: record.subjectName,
+    emoji: record.subjectEmoji || '',
+    iconImage: record.subjectIconImage || '',
+    color: record.subjectColor || ''
+  };
+}
+
+function subjectSnapshotFields(subject) {
+  if (!subject) return {};
+  return {
+    subjectName: subject.name,
+    subjectEmoji: subject.emoji || '',
+    subjectIconImage: subject.iconImage || '',
+    subjectColor: subject.color || ''
+  };
+}
+
 window.renderSubjectIcon = renderSubjectIcon;
 window.subjectIconText = subjectIconText;
+window.getSubjectForRecord = getSubjectForRecord;
+window.subjectSnapshotFields = subjectSnapshotFields;
 
 /* ===========================
    導覽列初始化（高亮當前頁面）

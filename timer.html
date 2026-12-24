@@ -299,9 +299,11 @@
         const wasRunning = running;
         if (wasRunning) pauseTimer();
 
-        const prevSubName = window.displaySubjectName(subjects.find(s => s.id === prevSubjectId)) || window.translateUiText('未知');
+        const prevSubject = subjects.find(s => s.id === prevSubjectId);
+        const prevSubName = window.displaySubjectName(prevSubject) || window.translateUiText('未知');
         // 直接寫入 session（不經 saveSession，避免讀到已更新的 sel.value）
         const session = {
+          ...window.subjectSnapshotFields(prevSubject),
           id: generateId(), subjectId: prevSubjectId, mode,
           startAt: (sessionStart || new Date()).toISOString(),
           durationSeconds: secs, durationMinutes: secs / 60, completed: false
@@ -507,7 +509,9 @@
       const subjectId = sel.value;
       if (!subjectId || durationSeconds < 1) return;
       const durationMinutes = durationSeconds / 60; // 保留小數，精確到秒
+      const subject = subjects.find(s => s.id === subjectId);
       const session = {
+        ...window.subjectSnapshotFields(subject),
         id: generateId(), subjectId, mode,
         startAt: (sessionStart || new Date()).toISOString(),
         durationSeconds,          // 新欄位：精確秒數

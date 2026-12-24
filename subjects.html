@@ -467,7 +467,23 @@
 
     function deleteSubject(id) {
       if (!confirm('確定要刪除此學習項目？相關計時記錄將保留。')) return;
-      const subjects = loadData('st_subjects', []).filter(s => s.id !== id);
+      const allSubjects = loadData('st_subjects', []);
+      const deletedSubject = allSubjects.find(s => s.id === id);
+      if (deletedSubject) {
+        const snapshot = {
+          subjectName: deletedSubject.name,
+          subjectEmoji: deletedSubject.emoji || '',
+          subjectIconImage: deletedSubject.iconImage || '',
+          subjectColor: deletedSubject.color || ''
+        };
+        saveData('st_sessions', loadData('st_sessions', []).map(item =>
+          item.subjectId === id ? { ...snapshot, ...item } : item));
+        saveData('st_diary', loadData('st_diary', []).map(item =>
+          item.subjectId === id ? { ...snapshot, ...item } : item));
+        saveData('st_goals', loadData('st_goals', []).map(item =>
+          item.subjectId === id ? { ...snapshot, ...item } : item));
+      }
+      const subjects = allSubjects.filter(s => s.id !== id);
       saveData('st_subjects', subjects);
       renderSubjects();
     }

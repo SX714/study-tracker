@@ -197,7 +197,7 @@
         const recent = [...sessions].reverse().slice(0, 5);
         const subMap = Object.fromEntries(subjects.map(s => [s.id, s]));
         recentEl.innerHTML = recent.map(s => {
-          const sub = subMap[s.subjectId];
+          const sub = window.getSubjectForRecord(subjects, s);
           const secs = getSeconds(s);
           return `
             <div style="display:flex; justify-content:space-between; align-items:center;
@@ -231,7 +231,7 @@
       if (activeGoals.length > 0) {
         goalsEl.innerHTML = activeGoals.slice(0, 3).map(g => {
           const subName = g.subjectId
-            ? (window.displaySubjectName(subjects.find(s => s.id === g.subjectId)) || window.translateUiText('未知'))
+            ? (window.displaySubjectName(window.getSubjectForRecord(subjects, g)) || window.translateUiText('未知'))
             : window.translateUiText('所有項目');
           const doneSecs  = calcGoalDoneSecs(g);
           const doneMin   = doneSecs / 60;

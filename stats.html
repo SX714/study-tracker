@@ -264,9 +264,12 @@
       // ── 每日學習時間（堆疊長條圖，區分項目）──────────────
       // 取得有資料的所有 subjectId（依出現順序）
       const subIds = [...new Set(sessions.map(s => s.subjectId))];
+      const subjectRecords = Object.fromEntries(subIds.map(id => [
+        id, subMap[id] || window.getSubjectForRecord(subjects, sessions.find(s => s.subjectId === id))
+      ]));
 
       const dailyDatasets = subIds.map(id => {
-        const sub = subMap[id];
+        const sub = subjectRecords[id];
         return {
           label: `${window.subjectIconText(sub)} ${window.displaySubjectName(sub) || window.translateUiText('未知')}`.trim(),
           data: dates.map(d =>
@@ -326,9 +329,9 @@
         subTotals[s.subjectId] = (subTotals[s.subjectId] || 0) + getSeconds(s);
       });
       const dLabels = Object.keys(subTotals).map(id =>
-        `${window.subjectIconText(subMap[id])} ${window.displaySubjectName(subMap[id]) || window.translateUiText('未知')}`.trim());
+        `${window.subjectIconText(subjectRecords[id])} ${window.displaySubjectName(subjectRecords[id]) || window.translateUiText('未知')}`.trim());
       const dData   = Object.values(subTotals).map(s => +(s / 60).toFixed(1)); // 分鐘
-      const dColors = Object.keys(subTotals).map(id => subMap[id]?.color || '#aaa');
+      const dColors = Object.keys(subTotals).map(id => subjectRecords[id]?.color || '#aaa');
 
       if (chartDoughnut) chartDoughnut.destroy();
       chartDoughnut = new Chart(document.getElementById('chart-doughnut'), {
@@ -348,13 +351,13 @@
         tbody.innerHTML = Object.entries(subTotals)
           .sort((a,b) => b[1] - a[1])
           .map(([id, totalSecs]) => {
-            const sub = subMap[id] || {};
+            const sub = subjectRecords[id] || {};
             const subSessions = sessions.filter(s => s.subjectId === id);
             const avgSecs = Math.round(totalSecs / subSessions.length);
             const pomodoros = subSessions.filter(s => s.mode === 'pomodoro' && s.completed).length;
             return `<tr>
-              <td>${window.renderSubjectIcon(sub)}
-                  ${sub.emoji || ''} ${window.displaySubjectName(sub) || window.translateUiText('未知')}</td>
+                <td>${window.renderSubjectIcon(sub)}
+                  ${window.displaySubjectName(sub) || window.translateUiText('未知')}</td>
               <td><strong>${formatDuration(totalSecs)}</strong></td>
               <td>${subSessions.length} ${window.getCurrentLanguage?.() === 'en' ? (subSessions.length === 1 ? 'session' : 'sessions') : '次'}</td>
               <td>${formatDuration(avgSecs)}</td>
@@ -380,7 +383,7 @@
       // 由新到舊排列
       const sorted = [...sessions].sort((a, b) => b.startAt.localeCompare(a.startAt));
       listEl.innerHTML = sorted.map(s => {
-        const sub = subMap[s.subjectId];
+        const sub = window.getSubjectForRecord(subjects, s);
         const secs = getSeconds(s);
         return `
           <div class="session-item" data-id="${s.id}">

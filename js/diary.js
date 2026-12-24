@@ -112,7 +112,7 @@
   }
 
   function buildCard(entry) {
-    const sub     = subjectMap[entry.subjectId];
+    const sub     = window.getSubjectForRecord(subjects, entry);
     const subName = sub ? `${window.renderSubjectIcon(sub)} ${window.displaySubjectName(sub)}` : window.translateUiText('未知項目');
     const content = entry.content
       ? `<div class="diary-card-content">${escapeHtml(entry.content)}</div>`
