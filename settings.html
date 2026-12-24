@@ -145,14 +145,14 @@
   <main style="max-width: 640px;">
     <div class="page-header">
       <div>
-        <h1 data-i18n="settings_title">⚙️ 設定</h1>
+        <h1>⚙️ <span data-i18n="settings_title">設定</span></h1>
         <p class="text-muted" data-i18n="settings_subtitle">管理 AI 金鑰與計時器預設值</p>
       </div>
     </div>
 
     <!-- AI 設定 -->
     <div class="settings-section">
-      <div class="settings-section-title" data-i18n="ai_settings_title">🤖 Gemini AI 設定</div>
+      <div class="settings-section-title">🤖 <span data-i18n="ai_settings_title">Gemini AI 設定</span></div>
 
       <div class="form-group">
         <label class="form-label">Gemini API Key</label>
@@ -183,9 +183,9 @@
       </div>
 
       <div style="display:flex; gap:8px; align-items:center;">
-        <button class="btn btn-primary" id="save-key-btn" data-i18n="btn_save_key">💾 儲存 Key</button>
-        <button class="btn btn-ghost" id="test-key-btn" data-i18n="btn_test_conn">🔌 測試連線</button>
-        <button class="btn btn-ghost" id="clear-key-btn" data-i18n="btn_clear" style="color:var(--danger);">🗑 清除</button>
+        <button class="btn btn-primary" id="save-key-btn">💾 <span data-i18n="btn_save_key">儲存 Key</span></button>
+        <button class="btn btn-ghost" id="test-key-btn">🔌 <span data-i18n="btn_test_conn">測試連線</span></button>
+        <button class="btn btn-ghost" id="clear-key-btn" style="color:var(--danger);">🗑 <span data-i18n="btn_clear">清除</span></button>
       </div>
 
       <div class="test-result" id="test-result"></div>
@@ -193,7 +193,7 @@
 
     <!-- 計時器設定 -->
     <div class="settings-section">
-      <div class="settings-section-title" data-i18n="pomodoro_title">⏱️ 番茄鐘預設值</div>
+      <div class="settings-section-title">⏱️ <span data-i18n="pomodoro_title">番茄鐘預設值</span></div>
       <div class="settings-grid">
         <div class="form-group">
           <label class="form-label" data-i18n="pomodoro_focus">番茄鐘時長（分鐘）</label>

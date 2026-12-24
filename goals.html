@@ -175,7 +175,7 @@
     subjects.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.emoji || ''} ${s.name}`;
+      opt.textContent = `${s.emoji || ''} ${window.displaySubjectName(s)}`;
       fSubject.appendChild(opt);
     });
 
@@ -207,7 +207,7 @@
 
       el.innerHTML = list.map(g => {
         const subLabel = g.subjectId
-          ? `${subMap[g.subjectId]?.emoji || ''} ${subMap[g.subjectId]?.name || '未知'}` : '所有項目';
+          ? `${subMap[g.subjectId]?.emoji || ''} ${window.displaySubjectName(subMap[g.subjectId]) || window.translateUiText('未知')}` : window.translateUiText('所有項目');
         const done        = calcProgress(g);
         const hasTarget   = g.targetMinutes != null && g.targetMinutes > 0;
         const pct         = hasTarget ? Math.min(100, Math.round((done / g.targetMinutes) * 100)) : null;

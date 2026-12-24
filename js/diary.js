@@ -18,12 +18,14 @@
   // ── 工具函式 ───────────────────────────────
   function formatDate(isoStr) {
     const d = new Date(isoStr);
-    return d.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+    const locale = window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW';
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
   }
 
   function formatTime(isoStr) {
     const d = new Date(isoStr);
-    return d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    const locale = window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW';
+    return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   }
 
   function dateKey(isoStr) {
@@ -42,7 +44,7 @@
     subjects.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.emoji || ''} ${s.name}`;
+      opt.textContent = `${s.emoji || ''} ${window.displaySubjectName(s)}`;
       sel.appendChild(opt);
     });
     sel.addEventListener('change', () => {
@@ -111,10 +113,10 @@
 
   function buildCard(entry) {
     const sub     = subjectMap[entry.subjectId];
-    const subName = sub ? `${sub.emoji || ''} ${sub.name}` : '未知項目';
+    const subName = sub ? `${sub.emoji || ''} ${window.displaySubjectName(sub)}` : window.translateUiText('未知項目');
     const content = entry.content
       ? `<div class="diary-card-content">${escapeHtml(entry.content)}</div>`
-      : `<div class="diary-card-content empty">（無心得記錄）</div>`;
+      : `<div class="diary-card-content empty">${window.translateUiText('（無心得記錄）')}</div>`;
     return `
       <div class="diary-card">
         <div class="diary-card-header">
@@ -153,7 +155,7 @@
 
     const sub = subjectMap[entry.subjectId];
     document.getElementById('edit-diary-title').textContent =
-      sub ? `✏️ 編輯日記 — ${sub.emoji || ''} ${sub.name}` : '✏️ 編輯日記';
+      sub ? `${window.translateUiText('✏️ 編輯日記')} — ${sub.emoji || ''} ${window.displaySubjectName(sub)}` : window.translateUiText('✏️ 編輯日記');
     document.getElementById('edit-diary-content').value = entry.content || '';
     updateEditMoodScore(editMood);
     document.getElementById('edit-diary-modal').classList.add('open');

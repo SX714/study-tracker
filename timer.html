@@ -265,7 +265,7 @@
     subjects.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.emoji || ''} ${s.name}`;
+      opt.textContent = `${s.emoji || ''} ${window.displaySubjectName(s)}`;
       sel.appendChild(opt);
     });
 
@@ -299,7 +299,7 @@
         const wasRunning = running;
         if (wasRunning) pauseTimer();
 
-        const prevSubName = subjects.find(s => s.id === prevSubjectId)?.name || '未知';
+        const prevSubName = window.displaySubjectName(subjects.find(s => s.id === prevSubjectId)) || window.translateUiText('未知');
         // 直接寫入 session（不經 saveSession，避免讀到已更新的 sel.value）
         const session = {
           id: generateId(), subjectId: prevSubjectId, mode,
@@ -425,7 +425,7 @@
       if (!subjectId) { alert('請先選擇學習項目！'); return; }
       const secs = getCurrentElapsedSeconds();
       if (secs < 1 && pendingDiaries.length === 0) { alert('尚未開始計時'); return; }
-      const subName = subjects.find(s => s.id === subjectId)?.name || '未知';
+      const subName = window.displaySubjectName(subjects.find(s => s.id === subjectId)) || window.translateUiText('未知');
 
       // 儲存當前項目（若有計時）
       if (secs > 0) {
@@ -518,7 +518,7 @@
       sessions.push(session);
       saveData('st_sessions', sessions);
 
-      const subName = subjects.find(s => s.id === subjectId)?.name || '未知';
+      const subName = window.displaySubjectName(subjects.find(s => s.id === subjectId)) || window.translateUiText('未知');
       sessionLog.push({ subName, durationSeconds, mode, completed });
       renderSessionLog();
 

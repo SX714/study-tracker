@@ -164,7 +164,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       // 顯示今日日期
       document.getElementById('today-date').textContent =
-        new Date().toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+        new Date().toLocaleDateString(window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW',
+          { year:'numeric', month:'long', day:'numeric', weekday:'long' });
 
       const today = toDateStr();
       const { start: wStart, end: wEnd } = getThisWeekRange();
@@ -203,7 +204,7 @@
                         padding:8px 0; border-bottom:1px solid var(--border);">
               <div style="display:flex; align-items:center; gap:8px;">
                 <span style="font-size:1.1rem">${sub?.emoji || '📝'}</span>
-                <span style="font-size:0.88rem">${sub?.name || '未知項目'}</span>
+                <span style="font-size:0.88rem">${sub ? window.displaySubjectName(sub) : window.translateUiText('未知項目')}</span>
                 <span class="badge badge-${s.mode === 'pomodoro' ? 'blue' : 'gray'}">
                   ${s.mode === 'pomodoro' ? '🍅 番茄' : '⏱ 自由'}
                 </span>
@@ -230,8 +231,8 @@
       if (activeGoals.length > 0) {
         goalsEl.innerHTML = activeGoals.slice(0, 3).map(g => {
           const subName = g.subjectId
-            ? (subjects.find(s => s.id === g.subjectId)?.name || '未知')
-            : '所有項目';
+            ? (window.displaySubjectName(subjects.find(s => s.id === g.subjectId)) || window.translateUiText('未知'))
+            : window.translateUiText('所有項目');
           const doneSecs  = calcGoalDoneSecs(g);
           const doneMin   = doneSecs / 60;
           const hasTarget = g.targetMinutes != null && g.targetMinutes > 0;

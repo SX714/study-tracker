@@ -298,7 +298,7 @@
             <div class="subject-card-header">
               <span class="subject-emoji">${s.emoji || '📖'}</span>
               <div>
-                <div class="subject-name">${s.name}</div>
+                <div class="subject-name">${window.displaySubjectName(s)}</div>
                 <span class="badge badge-gray" style="margin-top:2px;">
                   <span class="priority-dot" style="background:${PRIORITY_COLOR[s.priority] || '#aaa'}"></span>
                   優先：${priorityLabel}

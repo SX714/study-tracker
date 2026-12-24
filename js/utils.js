@@ -72,7 +72,8 @@ function toDateStr(date = new Date()) {
  * @returns {string}
  */
 function formatDate(date) {
-  return new Date(date).toLocaleDateString('zh-TW');
+  const locale = window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW';
+  return new Date(date).toLocaleDateString(locale);
 }
 
 /**

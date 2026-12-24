@@ -93,10 +93,18 @@ function initFirebase() {
  */
 async function signInWithGoogle() {
   if (!_auth) { alert('Firebase 尚未初始化，請先設定 FIREBASE_CONFIG。'); return; }
+  const isEnglish = window.getCurrentLanguage?.() === 'en';
 
   // file:// 協定：Firebase Auth 完全不支援，給出友善說明
   if (location.protocol === 'file:') {
-    alert(
+    alert(isEnglish
+      ? '⚠️ Google sign-in requires a web server (https:// or http://localhost).\n\n' +
+        'The easiest option is to deploy the project to GitHub Pages:\n' +
+        '1. Create a GitHub repository and upload the project files.\n' +
+        '2. Go to Settings → Pages, select the main branch, and save.\n' +
+        '3. Add your GitHub Pages URL under Firebase Console → Authentication → Settings → Authorized domains.\n\n' +
+        'For local testing, use the VS Code Live Server extension.'
+      :
       '⚠️ Google 登入需要透過網頁伺服器（https:// 或 http://localhost）開啟。\n\n' +
       '最簡單的方法是將專案部署到 GitHub Pages：\n' +
       '1. 在 GitHub 建立 repository，將所有檔案上傳\n' +
@@ -125,11 +133,12 @@ async function signInWithGoogle() {
         alert('登入失敗：' + redirectErr.message);
       }
     } else if (err.code === 'auth/unauthorized-domain') {
-      alert(
+      alert(isEnglish
+        ? `❌ This domain is not authorized in Firebase.\n\nGo to Firebase Console → Authentication → Settings → Authorized domains,\nadd ${location.hostname}, then try again.`
+        :
         '❌ 此網域尚未在 Firebase 授權。\n\n' +
         '請前往 Firebase Console → Authentication → Settings → 授權網域，\n' +
-        '將目前的網址（' + location.hostname + '）加入清單後再試一次。'
-      );
+        '將目前的網址（' + location.hostname + '）加入清單後再試一次。');
     } else {
       console.error('[firebase-sync] Google 登入失敗：', err);
       alert('登入失敗：' + (err.message || err.code));

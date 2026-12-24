@@ -32,17 +32,26 @@
      =========================== */
   function getCurrentPage() {
     const f = location.pathname.split('/').pop() || 'index.html';
-    return { 'index.html':'主頁','subjects.html':'學習項目','timer.html':'計時器',
-             'stats.html':'統計圖表','goals.html':'目標計畫','settings.html':'設定' }[f] || f;
+    const keys = { 'index.html':'nav_home','subjects.html':'nav_subjects','timer.html':'nav_timer',
+                   'stats.html':'nav_stats','goals.html':'nav_goals','diary.html':'nav_diary','settings.html':'nav_settings' };
+    return keys[f] ? window.t(keys[f]) : f;
   }
   function getCurrentSubject() {
     const sel = document.getElementById('subject-select');
     if (!sel?.value) return null;
-    try { return JSON.parse(localStorage.getItem('st_subjects')||'[]').find(s=>s.id===sel.value)?.name||null; }
+    try {
+      const subject = JSON.parse(localStorage.getItem('st_subjects') || '[]').find(s => s.id === sel.value);
+      return subject ? window.displaySubjectName(subject) : null;
+    }
     catch { return null; }
   }
   function buildSystemPrompt() {
     const page = getCurrentPage(), sub = getCurrentSubject();
+    if (window.getCurrentLanguage?.() === 'en') {
+      return `You are the Study Tracker AI study assistant. Reply concisely and clearly in English. The user is on the ${page} page.`
+        + (sub ? `\nThe user is studying ${sub}.` : '')
+        + `\nHelp with the user's study context, such as problem solving, concept explanations, and study advice.`;
+    }
     return `你是 Study Tracker 的 AI 學習助理。請用繁體中文回答，回覆簡潔清楚。使用者目前在「${page}」頁面。`
       + (sub ? `\n使用者正在學習「${sub}」科目。` : '')
       + `\n請根據使用者的學習情境提供有幫助的回答，例如解題、概念解釋、學習建議等。`;
@@ -88,10 +97,24 @@
           .reduce((a, s) => a + (s.durationMinutes || 0), 0);
         const pct = g.targetMinutes ? Math.min(100, Math.round(done / g.targetMinutes * 100)) : null;
         const doneH = (done / 60).toFixed(1);
-        const targetH = g.targetMinutes ? (g.targetMinutes / 60).toFixed(1) + 'h' : '無上限';
-        const pctStr = pct !== null ? `${pct}%（${doneH}h / ${targetH}）` : `${doneH}h`;
-        return `• ${g.title}：${pctStr}`;
+        const targetH = g.targetMinutes ? (g.targetMinutes / 60).toFixed(1) + 'h' : (window.getCurrentLanguage?.() === 'en' ? 'No limit' : '無上限');
+        const pctStr = pct !== null
+          ? (window.getCurrentLanguage?.() === 'en' ? `${pct}% (${doneH}h / ${targetH})` : `${pct}%（${doneH}h / ${targetH}）`)
+          : `${doneH}h`;
+        return `• ${g.title}${window.getCurrentLanguage?.() === 'en' ? ': ' : '：'}${pctStr}`;
       });
+
+      if (window.getCurrentLanguage?.() === 'en') {
+        return [
+          `[${sub.emoji || ''} ${window.displaySubjectName(sub)} Study Statistics]`,
+          `• Total study time: ${formatDuration(totalMin * 60)} (${count} ${count === 1 ? 'session' : 'sessions'})`,
+          `• Today: ${formatDuration(todayMin * 60)}`,
+          `• This week: ${formatDuration(weekMin * 60)}`,
+          `• Pomodoros completed: ${pomodoros} 🍅`,
+          `• Daily goal: ${sub.dailyTargetMinutes ? formatMinutes(sub.dailyTargetMinutes) : 'Not set'}`,
+          goalLines.length ? `\n[Goal Progress]\n${goalLines.join('\n')}` : ''
+        ].filter(Boolean).join('\n');
+      }
 
       return [
         `【${sub.emoji || ''} ${sub.name} 學習統計】`,
@@ -615,12 +638,17 @@
     const last   = topics[topics.length - 1];
     const subEl  = document.getElementById('ai-last-topic-sub');
     if (last) {
-      const d = new Date(last.createdAt).toLocaleDateString('zh-TW', { month:'long', day:'numeric' });
+      const locale = window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW';
+      const d = new Date(last.createdAt).toLocaleDateString(locale, { month:'long', day:'numeric' });
       const msgs = loadHistory().filter(m => m.topicId === last.id);
-      subEl.textContent = `${d} · ${last.title || '未命名話題'} (${Math.floor(msgs.length/2)} 輪對話)`;
+      const title = last.title || window.translateUiText('未命名話題');
+      const rounds = Math.floor(msgs.length / 2);
+      const roundLabel = window.getCurrentLanguage?.() === 'en'
+        ? `${rounds} ${rounds === 1 ? 'round' : 'rounds'}` : `${rounds} 輪對話`;
+      subEl.textContent = `${d} · ${title} (${roundLabel})`;
       document.getElementById('ai-pick-continue').disabled = false;
     } else {
-      subEl.textContent = '尚無歷史話題';
+      subEl.textContent = window.translateUiText('尚無歷史話題');
       document.getElementById('ai-pick-continue').disabled = true;
     }
     document.getElementById('ai-topic-picker').style.display = 'block';
@@ -647,12 +675,14 @@
     activeTopicId = id;
     isNewTopic    = true;
     hideTopicPicker();
-    updateTopicLabel('新對話');
+    updateTopicLabel(window.getCurrentLanguage?.() === 'en' ? 'New chat' : '新對話');
+    const welcomeTitle = window.translateUiText('新話題已開始！');
+    const welcomeCopy = window.translateUiText('請輸入你的問題～');
     document.getElementById('ai-chat-messages').innerHTML = `
       <div id="ai-chat-welcome">
         <div class="welcome-icon">✨</div>
-        <p>新話題已開始！</p>
-        <p>請輸入你的問題～</p>
+        <p>${welcomeTitle}</p>
+        <p>${welcomeCopy}</p>
       </div>`;
     document.getElementById('ai-chat-input').focus();
   }
@@ -664,7 +694,7 @@
     activeTopicId = last.id;
     isNewTopic    = false;
     hideTopicPicker();
-    updateTopicLabel(last.title || '延續上次話題');
+    updateTopicLabel(last.title || (window.getCurrentLanguage?.() === 'en' ? 'Continue previous topic' : '延續上次話題'));
     renderMessages();
     scrollToBottom();
     document.getElementById('ai-chat-input').focus();
@@ -690,14 +720,14 @@
         return;
       }
       picker.innerHTML = `
-        <div id="ai-stats-picker-title">📊 選擇學習項目以插入統計數據</div>
+        <div id="ai-stats-picker-title">📊 ${window.t('ai_insert_prompt')}</div>
         <div id="ai-stats-picker-btns">
           ${subjects.map(s => `
             <button class="ai-stats-subject-btn"
               data-id="${s.id}"
               style="border-color:${s.color}20; color:${s.color};"
               onclick="window._aiChat.insertSubjectStats('${s.id}')">
-              ${s.emoji || ''} ${s.name}
+              ${s.emoji || ''} ${window.displaySubjectName(s)}
             </button>`).join('')}
         </div>`;
       picker.style.display = 'block';
@@ -713,8 +743,8 @@
     const input = document.getElementById('ai-chat-input');
     const existing = input.value.trim();
     input.value = existing
-      ? existing + '\n\n' + stats + '\n\n請根據以上統計，給我學習建議。'
-      : stats + '\n\n請根據以上統計，給我學習建議。';
+      ? existing + '\n\n' + stats + '\n\n' + (window.getCurrentLanguage?.() === 'en' ? 'Please suggest ways to improve based on these stats.' : '請根據以上統計，給我學習建議。')
+      : stats + '\n\n' + (window.getCurrentLanguage?.() === 'en' ? 'Please suggest ways to improve based on these stats.' : '請根據以上統計，給我學習建議。');
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 100) + 'px';
     input.focus();
@@ -733,7 +763,7 @@
 
   function updateTopicLabel(text) {
     const el = document.getElementById('ai-topic-label-text');
-    if (el) el.textContent = `話題：${text}`;
+    if (el) el.textContent = window.getCurrentLanguage?.() === 'en' ? `Topic: ${text}` : `話題：${text}`;
   }
 
   /* ===========================
@@ -763,8 +793,8 @@
       container.innerHTML = `
         <div id="ai-chat-welcome">
           <div class="welcome-icon">🤖</div>
-          <p>你好！我是 AI 學習助理。</p>
-          <p>有任何學習問題都可以問我～</p>
+          <p>${window.translateUiText('你好！我是 AI 學習助理。')}</p>
+          <p>${window.translateUiText('有任何學習問題都可以問我～')}</p>
         </div>`;
       return;
     }
@@ -807,7 +837,7 @@
     input.value = '';
     input.style.height = 'auto';
     appendMessage('user', text);
-    const loadingEl = appendMessage('model', '思考中…', true);
+    const loadingEl = appendMessage('model', window.translateUiText('思考中…'), true);
     sendBtn.disabled = true;
 
     // 只傳入本話題的歷史
@@ -852,7 +882,7 @@
           hint = '❌ 請求逾時，請稍後再試。';
         else
           hint = `❌ 發生錯誤，請稍後再試。（${msg}）`;
-        const d = appendMessage('model', hint);
+        const d = appendMessage('model', window.translateUiText(hint));
         d.classList.add('error');
       }
     } finally {
@@ -890,7 +920,8 @@
     // 由新到舊
     list.innerHTML = [...topics].reverse().map(topic => {
       const msgs   = history.filter(m => m.topicId === topic.id);
-      const date   = new Date(topic.createdAt).toLocaleDateString('zh-TW',
+      const locale = window.getCurrentLanguage?.() === 'en' ? 'en-US' : 'zh-TW';
+      const date   = new Date(topic.createdAt).toLocaleDateString(locale,
                        { year:'numeric', month:'long', day:'numeric' });
       const title  = topic.title || '未命名話題';
       const rounds = Math.floor(msgs.length / 2);
@@ -899,7 +930,7 @@
       const previews = msgs.slice(0, 4).map(m => `
         <div class="ai-history-topic-preview">
           <span class="role-badge ${m.role === 'user' ? 'u' : 'm'}">
-            ${m.role === 'user' ? '我' : 'AI'}
+            ${m.role === 'user' ? (window.getCurrentLanguage?.() === 'en' ? 'You' : '我') : 'AI'}
           </span>${escapeHtml(m.text.slice(0, 60))}${m.text.length > 60 ? '…' : ''}
         </div>`).join('');
 
@@ -910,7 +941,7 @@
               <div class="ai-history-topic-title">
                 ${isCurrent ? '🟢 ' : ''}${escapeHtml(title)}
               </div>
-              <div class="ai-history-topic-meta">${date} · ${topic.page || ''} · ${rounds} 輪對話</div>
+              <div class="ai-history-topic-meta">${date} · ${window.translateUiText(topic.page || '')} · ${window.getCurrentLanguage?.() === 'en' ? `${rounds} ${rounds === 1 ? 'round' : 'rounds'}` : `${rounds} 輪對話`}</div>
             </div>
             <div class="ai-history-topic-actions">
               <button class="ai-history-topic-btn load" onclick="event.stopPropagation(); loadTopic('${topic.id}')">載入</button>
@@ -930,7 +961,7 @@
     if (!topic) return;
     activeTopicId = topicId;
     isNewTopic    = false;
-    updateTopicLabel(topic.title || '歷史話題');
+    updateTopicLabel(topic.title || (window.getCurrentLanguage?.() === 'en' ? 'Previous topic' : '歷史話題'));
     closeHistoryPanel();
     hideTopicPicker();
     renderMessages();
@@ -947,7 +978,7 @@
     // 若刪的是當前話題，重置
     if (activeTopicId === topicId) {
       activeTopicId = null;
-      updateTopicLabel('新對話');
+      updateTopicLabel(window.getCurrentLanguage?.() === 'en' ? 'New chat' : '新對話');
     }
     renderHistoryPanel();
     renderMessages();
