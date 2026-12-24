@@ -554,7 +554,13 @@ footer {
   .goal-card .btn { padding: 5px 10px; font-size: 0.78rem; }
 
   /* 計時器大字縮小 */
-  .timer-display { font-size: clamp(3rem, 18vw, 6rem) !important; }
+  .timer-card { padding: 28px 16px; }
+  .timer-display {
+    width: 100%;
+    min-width: 0;
+    font-size: 3rem !important;
+    text-align: center;
+  }
 
   /* Modal 手機版：邊距縮小 + 最高度限制 */
   .modal { margin: 20px 12px; max-height: calc(100dvh - 40px); overflow-y: auto; }
@@ -565,6 +571,10 @@ footer {
 
   /* AI 浮鈕位置 */
   .ai-fab { bottom: 20px; right: 20px; }
+}
+
+@media (max-width: 380px) {
+  .timer-display { font-size: 2.5rem !important; }
 }
 
 /* ===========================
