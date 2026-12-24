@@ -336,6 +336,7 @@ const uiTextTranslations = {
   "未命名話題": "Untitled topic",
   "我": "You",
   "建立新專案": "Create a new project",
+  "選擇日期": "Select date",
   "🍅 番茄": "🍅 Pomodoro",
   "⏱ 自由": "⏱ Free",
   "前往目標計畫 →": "Go to Goals →",

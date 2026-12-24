@@ -47,6 +47,26 @@
     .goal-title { font-size: 1rem; font-weight: 700; }
     .goal-meta  { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
     .goal-card-actions { display: flex; gap: 6px; }
+    .goal-date-field { position: relative; }
+    .goal-date-display { padding-right: 48px; }
+    .goal-date-picker {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      bottom: 4px;
+      width: 38px;
+      padding: 0;
+      z-index: 1;
+    }
+    .goal-date-native {
+      position: absolute;
+      right: 42px;
+      bottom: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -142,12 +162,20 @@
 
       <div class="form-row-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div class="form-group">
-          <label class="form-label">開始日期 *</label>
-          <input type="date" class="form-input" id="f-start">
+          <label class="form-label" for="f-start-display">開始日期 *</label>
+          <div class="goal-date-field">
+            <input type="text" class="form-input goal-date-display" id="f-start-display" readonly placeholder="請選擇日期">
+            <button type="button" class="btn btn-ghost goal-date-picker" id="f-start-picker" title="選擇日期" aria-label="選擇日期">📅</button>
+            <input type="date" class="goal-date-native" id="f-start" tabindex="-1" aria-hidden="true">
+          </div>
         </div>
         <div class="form-group">
-          <label class="form-label">結束日期</label>
-          <input type="date" class="form-input" id="f-end" placeholder="選填">
+          <label class="form-label" for="f-end-display">結束日期</label>
+          <div class="goal-date-field">
+            <input type="text" class="form-input goal-date-display" id="f-end-display" readonly placeholder="選填">
+            <button type="button" class="btn btn-ghost goal-date-picker" id="f-end-picker" title="選擇日期" aria-label="選擇日期">📅</button>
+            <input type="date" class="goal-date-native" id="f-end" tabindex="-1" aria-hidden="true">
+          </div>
         </div>
       </div>
 
@@ -169,6 +197,41 @@
     let currentTab = 'active';
     const subjects = loadData('st_subjects', []);
     const subMap   = Object.fromEntries(subjects.map(s => [s.id, s]));
+
+    function updateGoalDateDisplays() {
+      const isEnglish = window.getCurrentLanguage?.() === 'en';
+      const locale = isEnglish ? 'en-US' : 'zh-TW';
+      [['f-start', 'f-start-display'], ['f-end', 'f-end-display']].forEach(([dateId, displayId]) => {
+        const dateInput = document.getElementById(dateId);
+        const displayInput = document.getElementById(displayId);
+        dateInput.lang = document.documentElement.lang;
+        displayInput.placeholder = dateId === 'f-start'
+          ? (isEnglish ? 'Select a date' : '請選擇日期')
+          : (isEnglish ? 'Optional' : '選填');
+        if (!dateInput.value) {
+          displayInput.value = '';
+          return;
+        }
+        const [year, month, day] = dateInput.value.split('-').map(Number);
+        displayInput.value = new Date(year, month - 1, day).toLocaleDateString(locale, {
+          year: 'numeric', month: '2-digit', day: '2-digit'
+        });
+      });
+    }
+
+    function openGoalDatePicker(inputId) {
+      const input = document.getElementById(inputId);
+      input.lang = document.documentElement.lang;
+      if (typeof input.showPicker === 'function') input.showPicker();
+      else input.click();
+    }
+
+    document.getElementById('f-start').addEventListener('change', updateGoalDateDisplays);
+    document.getElementById('f-end').addEventListener('change', updateGoalDateDisplays);
+    document.getElementById('f-start-picker').addEventListener('click', () => openGoalDatePicker('f-start'));
+    document.getElementById('f-end-picker').addEventListener('click', () => openGoalDatePicker('f-end'));
+    document.addEventListener('studyTrackerLanguageChange', updateGoalDateDisplays);
+    updateGoalDateDisplays();
 
     // 填入科目選單
     const fSubject = document.getElementById('f-subject');
@@ -258,6 +321,7 @@
         document.getElementById('f-start').value = toDateStr();
         document.getElementById('f-end').value = '';
       }
+      updateGoalDateDisplays();
       document.getElementById('goal-modal').classList.add('open');
     }
 
