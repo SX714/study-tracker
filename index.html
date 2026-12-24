@@ -191,13 +191,19 @@
         todaySessions.filter(s => s.mode === 'pomodoro' && s.completed).length;
 
       // 近期記錄（最近 5 筆）
-      const subjects = loadData('st_subjects', []);
       const recentEl = document.getElementById('recent-sessions');
-      if (sessions.length > 0) {
-        const recent = [...sessions].reverse().slice(0, 5);
-        const subMap = Object.fromEntries(subjects.map(s => [s.id, s]));
+      const recentEmptyHtml = recentEl.innerHTML;
+      function renderRecentSessions() {
+        const currentSessions = loadData('st_sessions', []);
+        const currentSubjects = loadData('st_subjects', []);
+        if (currentSessions.length === 0) {
+          recentEl.innerHTML = recentEmptyHtml;
+          return;
+        }
+
+        const recent = [...currentSessions].reverse().slice(0, 5);
         recentEl.innerHTML = recent.map(s => {
-          const sub = window.getSubjectForRecord(subjects, s);
+          const sub = window.getSubjectForRecord(currentSubjects, s);
           const secs = getSeconds(s);
           return `
             <div style="display:flex; justify-content:space-between; align-items:center;
@@ -206,7 +212,7 @@
                 <span style="font-size:1.1rem">${sub ? window.renderSubjectIcon(sub) : '📝'}</span>
                 <span style="font-size:0.88rem">${sub ? window.displaySubjectName(sub) : window.translateUiText('未知項目')}</span>
                 <span class="badge badge-${s.mode === 'pomodoro' ? 'blue' : 'gray'}">
-                  ${s.mode === 'pomodoro' ? '🍅 番茄' : '⏱ 自由'}
+                  ${s.mode === 'pomodoro' ? `🍅 ${window.t('timer_mode_pomodoro')}` : `⏱ ${window.t('timer_mode_free')}`}
                 </span>
               </div>
               <span style="font-size:0.82rem; color:var(--text-muted);">
@@ -215,6 +221,11 @@
             </div>`;
         }).join('');
       }
+      renderRecentSessions();
+      window.addEventListener('storage', event => {
+        if (event.key === 'st_sessions' || event.key === 'st_subjects') renderRecentSessions();
+      });
+      window.addEventListener('pageshow', renderRecentSessions);
 
       // 輔助：計算目標已完成秒數
       function calcGoalDoneSecs(g) {
