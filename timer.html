@@ -262,7 +262,7 @@
     // 載入學習項目
     const subjects = loadData('st_subjects', []);
     const sel = document.getElementById('subject-select');
-    subjects.forEach(s => {
+    subjects.filter(s => !s.archived).forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
       opt.textContent = `${window.subjectIconText(s)} ${window.displaySubjectName(s)}`;

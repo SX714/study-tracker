@@ -235,7 +235,7 @@
 
     // 填入科目選單
     const fSubject = document.getElementById('f-subject');
-    subjects.forEach(s => {
+    subjects.filter(s => !s.archived).forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
       opt.textContent = `${window.subjectIconText(s)} ${window.displaySubjectName(s)}`;

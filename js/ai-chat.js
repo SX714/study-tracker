@@ -60,7 +60,7 @@
   /** 讀取某科目的統計數據，組成可讀摘要字串 */
   function getSubjectStats(subjectId) {
     try {
-      const subjects = JSON.parse(localStorage.getItem('st_subjects') || '[]');
+      const subjects = JSON.parse(localStorage.getItem('st_subjects') || '[]').filter(s => !s.archived);
       const sessions = JSON.parse(localStorage.getItem('st_sessions') || '[]');
       const goals    = JSON.parse(localStorage.getItem('st_goals')    || '[]');
       const sub      = subjects.find(s => s.id === subjectId);

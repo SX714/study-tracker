@@ -358,7 +358,7 @@
     }
 
     function renderSubjects() {
-      const subjects = loadData('st_subjects', []);
+      const subjects = loadData('st_subjects', []).filter(s => !s.archived);
       const sessions = loadData('st_sessions', []);
       const today    = toDateStr();
       const grid     = document.getElementById('subjects-grid');
@@ -483,7 +483,9 @@
         saveData('st_goals', loadData('st_goals', []).map(item =>
           item.subjectId === id ? { ...snapshot, ...item } : item));
       }
-      const subjects = allSubjects.filter(s => s.id !== id);
+      const subjects = allSubjects.map(s => s.id === id
+        ? { ...s, archived: true, archivedAt: new Date().toISOString() }
+        : s);
       saveData('st_subjects', subjects);
       renderSubjects();
     }

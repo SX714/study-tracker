@@ -41,7 +41,7 @@
   // ── 科目篩選下拉建立 ───────────────────────
   function buildSubjectFilter() {
     const sel = document.getElementById('diary-subject-filter');
-    subjects.forEach(s => {
+    subjects.filter(s => !s.archived).forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
       opt.textContent = `${window.subjectIconText(s)} ${window.displaySubjectName(s)}`;
