@@ -9,7 +9,7 @@ const translations = {
     nav_settings: "設定",
     settings_title: "設定",
     settings_subtitle: "管理 AI 金鑰與計時器預設值",
-    lang_label: "顯示語言",
+    lang_label: "顯示語言 Language",
     lang_section_label: "顯示語言 Language",
     ai_settings_title: "Gemini AI 設定",
     btn_save_key: "儲存 Key",
