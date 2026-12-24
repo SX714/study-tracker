@@ -150,6 +150,24 @@ function formatDuration(totalSeconds) {
   return result.trim();
 }
 
+function renderSubjectIcon(subject) {
+  const image = subject?.iconImage || '';
+  if (/^data:image\/webp;base64,[a-z0-9+/]+=*$/i.test(image)) {
+    return `<img class="subject-icon-image" src="${image}" alt="">`;
+  }
+  const emoji = String(subject?.emoji || '📖')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return emoji;
+}
+
+function subjectIconText(subject, fallback = '') {
+  return subject?.emoji || fallback;
+}
+
+window.renderSubjectIcon = renderSubjectIcon;
+window.subjectIconText = subjectIconText;
+
 /* ===========================
    導覽列初始化（高亮當前頁面）
    =========================== */

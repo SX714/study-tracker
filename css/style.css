@@ -348,6 +348,7 @@ main {
 .badge-red     { background: #f2ddd5; color: #985443; }
 .badge-purple  { background: #eadfd5; color: #775d4d; }
 .badge-gray    { background: #eee9e2; color: #665d54; }
+.subject-icon-image { display: inline-block; object-fit: contain; vertical-align: middle; }
 
 /* ===========================
    Modal

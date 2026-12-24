@@ -265,7 +265,7 @@
     subjects.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.emoji || ''} ${window.displaySubjectName(s)}`;
+      opt.textContent = `${window.subjectIconText(s)} ${window.displaySubjectName(s)}`;
       sel.appendChild(opt);
     });
 

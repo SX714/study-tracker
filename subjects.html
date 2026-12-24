@@ -28,6 +28,7 @@
       margin-bottom: 12px;
     }
     .subject-emoji { font-size: 1.8rem; }
+    .subject-emoji img { width: 1.8rem; height: 1.8rem; object-fit: contain; vertical-align: middle; }
     .subject-name  { font-size: 1rem; font-weight: 700; }
     .subject-card-actions {
       display: flex;
@@ -93,6 +94,11 @@
       border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--bg); font-size: 1.5rem;
     }
+    .emoji-custom-preview img { width: 30px; height: 30px; object-fit: contain; }
+    .icon-upload-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    #icon-file-input { display: none; }
+    .icon-upload-status { font-size: 0.78rem; color: var(--text-muted); }
+    .subject-icon-image { width: 1.2em; height: 1.2em; object-fit: contain; vertical-align: -0.2em; }
     .emoji-btn {
       font-size: 1.4rem; cursor: pointer; padding: 4px 6px;
       border-radius: 6px; border: 2px solid transparent;
@@ -172,6 +178,12 @@
           <span class="emoji-custom-preview" id="emoji-custom-preview" aria-hidden="true">📖</span>
           <input type="text" class="form-input" id="emoji-custom-input" placeholder="輸入 Emoji 或符號">
         </div>
+        <div class="icon-upload-row">
+          <label class="btn btn-ghost btn-sm" for="icon-file-input">📁 <span data-i18n="icon_upload">上傳圖示</span></label>
+          <input type="file" id="icon-file-input" accept="image/png,image/jpeg,image/webp,image/gif">
+          <button type="button" class="btn btn-ghost btn-sm" id="icon-clear-btn" data-i18n="icon_remove">移除圖片</button>
+          <span class="icon-upload-status" id="icon-upload-status" role="status"></span>
+        </div>
         <div class="emoji-picker" id="emoji-picker"></div>
       </div>
 
@@ -225,11 +237,14 @@
     let editingId = null;
     let selectedEmoji = EMOJIS[0];
     let selectedColor = PRESET_COLORS[0];
+    let selectedIconImage = '';
 
     // 初始化 emoji 選擇器
     const emojiPicker = document.getElementById('emoji-picker');
     const emojiCustomInput = document.getElementById('emoji-custom-input');
     const emojiCustomPreview = document.getElementById('emoji-custom-preview');
+    const iconFileInput = document.getElementById('icon-file-input');
+    const iconUploadStatus = document.getElementById('icon-upload-status');
     EMOJIS.forEach(e => {
       const btn = document.createElement('button');
       btn.className = 'emoji-btn' + (e === selectedEmoji ? ' selected' : '');
@@ -237,12 +252,66 @@
       btn.type = 'button';
       btn.addEventListener('click', () => {
         selectedEmoji = e;
+        setIconImage('');
         emojiCustomInput.value = e;
         emojiCustomPreview.textContent = e;
         emojiPicker.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
       });
       emojiPicker.appendChild(btn);
+    });
+
+    function setIconImage(dataUrl) {
+      selectedIconImage = dataUrl;
+      emojiCustomPreview.replaceChildren();
+      if (dataUrl) {
+        const image = document.createElement('img');
+        image.src = dataUrl;
+        image.alt = '';
+        emojiCustomPreview.appendChild(image);
+      } else {
+        emojiCustomPreview.textContent = selectedEmoji || '📖';
+      }
+    }
+
+    iconFileInput.addEventListener('change', () => {
+      const file = iconFileInput.files?.[0];
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
+        iconUploadStatus.textContent = window.translateUiText('請選擇 PNG、JPEG、WebP 或 GIF 圖片。');
+        iconFileInput.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        iconUploadStatus.textContent = window.translateUiText('圖片大小需小於 5 MB。');
+        iconFileInput.value = '';
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        const scale = Math.min(1, 128 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        setIconImage(canvas.toDataURL('image/webp', 0.82));
+        iconUploadStatus.textContent = window.translateUiText('圖示已載入');
+        URL.revokeObjectURL(objectUrl);
+        iconFileInput.value = '';
+      };
+      image.onerror = () => {
+        iconUploadStatus.textContent = window.translateUiText('無法讀取圖片，請換一個檔案。');
+        URL.revokeObjectURL(objectUrl);
+        iconFileInput.value = '';
+      };
+      image.src = objectUrl;
+    });
+
+    document.getElementById('icon-clear-btn').addEventListener('click', () => {
+      setIconImage('');
+      iconUploadStatus.textContent = window.translateUiText('已移除自訂圖片');
     });
 
     // 初始化調色盤
@@ -316,7 +385,7 @@
         return `
           <div class="subject-card" style="--subject-color:${s.color}">
             <div class="subject-card-header">
-              <span class="subject-emoji">${s.emoji || '📖'}</span>
+              <span class="subject-emoji">${window.renderSubjectIcon(s)}</span>
               <div>
                 <div class="subject-name">${window.displaySubjectName(s)}</div>
                 <span class="badge badge-gray" style="margin-top:2px;">
@@ -351,6 +420,8 @@
         document.getElementById('f-priority').value = 'medium';
         document.getElementById('f-note').value = '';
         setEmoji(EMOJIS[0]);
+        setIconImage('');
+        iconUploadStatus.textContent = '';
         setColor(PRESET_COLORS[0]);
       }
       document.getElementById('subject-modal').classList.add('open');
@@ -360,6 +431,7 @@
 
     function setEmoji(e) {
       selectedEmoji = e;
+      setIconImage('');
       emojiCustomInput.value = e;
       emojiCustomPreview.textContent = e || '📖';
       emojiPicker.querySelectorAll('.emoji-btn').forEach(b => {
@@ -369,6 +441,7 @@
 
     emojiCustomInput.addEventListener('input', () => {
       selectedEmoji = emojiCustomInput.value.trim() || '📖';
+      setIconImage('');
       emojiCustomPreview.textContent = selectedEmoji;
       emojiPicker.querySelectorAll('.emoji-btn').forEach(b => {
         b.classList.toggle('selected', b.textContent === selectedEmoji);
@@ -386,6 +459,8 @@
       document.getElementById('f-priority').value = s.priority || 'medium';
       document.getElementById('f-note').value = s.note || '';
       setEmoji(s.emoji || EMOJIS[0]);
+      setIconImage(s.iconImage || '');
+      iconUploadStatus.textContent = s.iconImage ? window.translateUiText('已上傳圖示') : '';
       setColor(s.color || PRESET_COLORS[0]);
       openModal(false);
     }
@@ -411,12 +486,12 @@
       if (editingId) {
         const idx = subjects.findIndex(s => s.id === editingId);
         if (idx !== -1) subjects[idx] = { ...subjects[idx], name,
-          emoji: selectedEmoji, color: selectedColor,
+          emoji: selectedEmoji, iconImage: selectedIconImage, color: selectedColor,
           dailyTargetMinutes: parseInt(document.getElementById('f-daily').value) || 60,
           priority: document.getElementById('f-priority').value,
           note: document.getElementById('f-note').value.trim() };
       } else {
-        subjects.push({ id: generateId(), name, emoji: selectedEmoji, color: selectedColor,
+        subjects.push({ id: generateId(), name, emoji: selectedEmoji, iconImage: selectedIconImage, color: selectedColor,
           dailyTargetMinutes: parseInt(document.getElementById('f-daily').value) || 60,
           priority: document.getElementById('f-priority').value,
           note: document.getElementById('f-note').value.trim(),

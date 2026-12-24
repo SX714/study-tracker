@@ -727,7 +727,7 @@
               data-id="${s.id}"
               style="border-color:${s.color}20; color:${s.color};"
               onclick="window._aiChat.insertSubjectStats('${s.id}')">
-              ${s.emoji || ''} ${window.displaySubjectName(s)}
+              ${window.renderSubjectIcon(s)} ${window.displaySubjectName(s)}
             </button>`).join('')}
         </div>`;
       picker.style.display = 'block';

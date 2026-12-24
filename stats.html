@@ -268,7 +268,7 @@
       const dailyDatasets = subIds.map(id => {
         const sub = subMap[id];
         return {
-          label: `${sub?.emoji || ''} ${window.displaySubjectName(sub) || window.translateUiText('未知')}`.trim(),
+          label: `${window.subjectIconText(sub)} ${window.displaySubjectName(sub) || window.translateUiText('未知')}`.trim(),
           data: dates.map(d =>
             sessions.filter(s => s.subjectId === id && s.startAt.startsWith(d))
                     .reduce((sum, s) => sum + getSeconds(s) / 60, 0) // 分鐘（可含小數）
@@ -326,7 +326,7 @@
         subTotals[s.subjectId] = (subTotals[s.subjectId] || 0) + getSeconds(s);
       });
       const dLabels = Object.keys(subTotals).map(id =>
-        `${subMap[id]?.emoji || ''} ${window.displaySubjectName(subMap[id]) || window.translateUiText('未知')}`.trim());
+        `${window.subjectIconText(subMap[id])} ${window.displaySubjectName(subMap[id]) || window.translateUiText('未知')}`.trim());
       const dData   = Object.values(subTotals).map(s => +(s / 60).toFixed(1)); // 分鐘
       const dColors = Object.keys(subTotals).map(id => subMap[id]?.color || '#aaa');
 
@@ -353,7 +353,7 @@
             const avgSecs = Math.round(totalSecs / subSessions.length);
             const pomodoros = subSessions.filter(s => s.mode === 'pomodoro' && s.completed).length;
             return `<tr>
-              <td><span style="color:${sub.color||'#aaa'};margin-right:6px;">●</span>
+              <td>${window.renderSubjectIcon(sub)}
                   ${sub.emoji || ''} ${window.displaySubjectName(sub) || window.translateUiText('未知')}</td>
               <td><strong>${formatDuration(totalSecs)}</strong></td>
               <td>${subSessions.length} ${window.getCurrentLanguage?.() === 'en' ? (subSessions.length === 1 ? 'session' : 'sessions') : '次'}</td>

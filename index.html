@@ -203,7 +203,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center;
                         padding:8px 0; border-bottom:1px solid var(--border);">
               <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:1.1rem">${sub?.emoji || '📝'}</span>
+                <span style="font-size:1.1rem">${sub ? window.renderSubjectIcon(sub) : '📝'}</span>
                 <span style="font-size:0.88rem">${sub ? window.displaySubjectName(sub) : window.translateUiText('未知項目')}</span>
                 <span class="badge badge-${s.mode === 'pomodoro' ? 'blue' : 'gray'}">
                   ${s.mode === 'pomodoro' ? '🍅 番茄' : '⏱ 自由'}
