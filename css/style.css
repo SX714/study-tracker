@@ -556,10 +556,12 @@ footer {
   /* 計時器大字縮小 */
   .timer-card { padding: 28px 16px; }
   .timer-display {
+    display: flex;
+    justify-content: center;
     width: 100%;
     min-width: 0;
     font-size: 3rem !important;
-    text-align: center;
+    box-sizing: border-box;
   }
 
   /* Modal 手機版：邊距縮小 + 最高度限制 */
