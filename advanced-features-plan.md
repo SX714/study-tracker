@@ -102,7 +102,8 @@
 - [ ] **修改 `js/utils.js`**：`saveData(key, value)` 在寫入 localStorage 後，若 Firebase 已初始化且使用者已登入，非同步呼叫 `syncToFirestore`（不阻塞 UI）
 - [ ] **`settings.html`**：新增「☁️ 雲端同步」section：Google 登入按鈕、登入狀態顯示（使用者 email/名稱）、手動「立即同步」按鈕、登出按鈕（不包含 Firebase 設定輸入欄，設定已寫死於程式碼）
 - [ ] **登入後資料拉取**：使用者登入成功後，從 Firestore 拉取 `subjects`、`sessions`、`goals`、`diary`，與 localStorage 合併（以 `id` 為 key，Firestore 資料優先覆蓋）
-- [ ] **所有 HTML 頁面**：在 `</body>` 前加入 Firebase SDK 引用（`firebase-app.js`、`firebase-auth.js`、`firebase-firestore.js`，使用 CDN compat 版本），並引入 `js/firebase-sync.js`
+- [ ] **所有 HTML 頁面**：在 `<script src="js/i18n.js"></script>
+</body>` 前加入 Firebase SDK 引用（`firebase-app.js`、`firebase-auth.js`、`firebase-firestore.js`，使用 CDN compat 版本），並引入 `js/firebase-sync.js`
 - [ ] **`css/style.css`**：加入登入狀態顯示、雲端同步按鈕的樣式（可複用現有 `.btn` 元件）
 
 ### Relevant Context
